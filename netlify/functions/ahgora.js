@@ -194,13 +194,13 @@ function shouldRecoverDevice(error) {
     error.httpStatus >= 400 &&
     error.httpStatus < 500;
 
-  const explicitlyInactive =
+  const recoverableVerifyFailure =
     step.endsWith('/verifyIdentification') &&
     error?.responseReceived === true &&
     error.httpStatus === 200 &&
-    /\binativo\b/i.test(error?.message || '');
+    /\b(inativo|invalid_user_or_password|invalid_identity)\b/i.test(error?.message || '');
 
-  return explicitIdentity4xx || explicitlyInactive;
+  return explicitIdentity4xx || recoverableVerifyFailure;
 }
 
 function isRejectedActivationKey(error) {

@@ -1,7 +1,6 @@
-const { stripAccents } = require('../../lib/ahgora-failure-alert');
+const { sendFailureAlert } = require('../../lib/ahgora-failure-alert');
 const SITE_URL = 'https://johnvitor.com';
 const TIME_ZONE = 'America/Sao_Paulo';
-const DEFAULT_NTFY_SERVER = 'https://ntfy.sh';
 
 const NATIONAL_HOLIDAYS = new Set([
   '01-01', // Confraternização Universal
@@ -102,45 +101,13 @@ function exactFailureText(data, httpStatus, rawText) {
   return `A API /api/ahgora respondeu HTTP ${httpStatus} sem detalhes.`;
 }
 
-async function sendFailureAlert(slot, reason) {
-  const topic = process.env.NTFY_TOPIC;
-  const server = (process.env.NTFY_SERVER || DEFAULT_NTFY_SERVER).replace(/\/$/, '');
-
-  if (!topic) {
-    console.error(`Ahgora ${slot}: ntfy not configured; alert not sent.`);
-    return;
-  }
-
-  try {
-    const response = await fetch(`${server}/${encodeURIComponent(topic)}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
-        'Title': 'ALARM TRIGGER - Ahgora: batida nao confirmada',
-        'Priority': '5',
-        'Tags': 'warning,rotating_light',
-        'Click': `${SITE_URL}/ahgora`
-      },
-      body: stripAccents(`Batida das ${slot}: ${reason}`)
-    });
-
-    if (!response.ok) {
-      console.error(`Ahgora ${slot}: ntfy alert failed: HTTP ${response.status}`);
-      return;
-    }
-
-    console.log(`Ahgora ${slot}: ntfy urgent alert sent.`);
-  } catch (error) {
-    console.error(`Ahgora ${slot}: ntfy alert error: ${error?.message || String(error)}`);
-  }
-}
-
 exports.handler = async function(event) {
   let slot = 'unknown';
 
   try {
     const body = event.body ? JSON.parse(event.body) : {};
     slot = body.slot || 'unknown';
+    if (!['09:00', '12:00', '12:15', '15:15'].includes(slot)) throw new Error('Invalid scheduled slot: ' + slot);
 
     const nonWorkReason = getNonWorkReason();
     if (nonWorkReason) {
@@ -159,27 +126,32 @@ exports.handler = async function(event) {
 
     const response = await fetch(`${SITE_URL}/api/ahgora`, {
       method: 'POST',
-      headers: { Accept: 'application/json' }
+      headers: { Accept: 'application/json' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(45000)
     });
 
     const text = await response.text();
     let data;
     try { data = JSON.parse(text); } catch { data = null; }
 
-    if (!response.ok || !data?.ok || !data?.punched) {
+    if (!response.ok || data?.ok !== true || data?.punched !== true || data?.result === false) {
       const reason = exactFailureText(data, response.status, text);
       console.error(`Ahgora ${slot}: punch not confirmed: ${reason}`);
       await sendFailureAlert(slot, reason);
       return;
     }
 
-    if (data.nsr == null || String(data.nsr).trim() === '') {
+    if (!['number', 'string'].includes(typeof data.nsr) || !/^\d+$/.test(String(data.nsr).trim()) || Number(data.nsr) <= 0) {
       const reason = 'A API informou sucesso, mas não retornou o NSR. Confira o espelho de ponto antes de qualquer nova tentativa.';
       console.error(`Ahgora ${slot}: receipt not confirmed.`);
       await sendFailureAlert(slot, reason);
       return;
     }
 
+    if (data.cacheWarning) {
+      await sendFailureAlert(slot, 'Batida confirmada com falha no cache: ' + data.cacheWarning, { confirmed: true });
+    }
     console.log(`Ahgora ${slot}: punch registered at ${data.time || 'unknown time'}; NSR ${data.nsr}.`);
   } catch (error) {
     // Do not throw: Netlify background functions retry failed invocations,

@@ -16,7 +16,8 @@ test('all four triggers report dispatch failures and alert, without retry', asyn
             if (status === 'network') throw new Error('mock failure');
             return { status: status === 'alert-failure' ? 500 : status };
           }
-          assert.equal(options.headers.Title.includes('ALARM TRIGGER'), true);
+          assert.equal(options.headers.Title, 'ALARM TRIGGER - Ahgora: batida nao confirmada');
+          assert.equal(/\p{M}/u.test(options.body.normalize('NFD')), false);
           return { ok: status !== 'alert-failure', status: status === 'alert-failure' ? 503 : 200 };
         };
         const result = await handler();
@@ -46,12 +47,13 @@ test('background reports missing NSR and never resubmits on ambiguous result', a
   Math.random = () => 0;
   try {
     const { handler } = require('../netlify/functions/ahgora-clock-background');
-    for (const data of [{ ok: true, punched: true }, { ok: true, punched: true, nsr: 123 }, { ok: false }]) {
+    for (const data of [{ ok: true, punched: true }, { ok: true, punched: true, nsr: 123 }, { ok: false, error: 'Falha na configuração: ação não confirmada.' }]) {
       const calls = [];
       global.fetch = async (url, options) => {
         calls.push({ url, options });
         if (calls.length === 1) return { ok: true, status: 200, text: async () => JSON.stringify(data) };
-        assert.equal(options.headers.Title.includes('ALARM TRIGGER'), true);
+        assert.equal(options.headers.Title, 'ALARM TRIGGER - Ahgora: batida nao confirmada');
+          assert.equal(/\p{M}/u.test(options.body.normalize('NFD')), false);
         return { ok: true, status: 200 };
       };
       await handler({ body: JSON.stringify({ slot: '12:00' }) });
@@ -65,5 +67,33 @@ test('background reports missing NSR and never resubmits on ambiguous result', a
     else process.env.NTFY_TOPIC = oldTopic;
     if (oldExtra === undefined) delete process.env.AHGORA_EXTRA_NONWORK_DATES;
     else process.env.AHGORA_EXTRA_NONWORK_DATES = oldExtra;
+  }
+});
+
+test('manual test and dispatch alerts send accent-free ntfy messages', async () => {
+  const oldFetch = global.fetch;
+  const oldTopic = process.env.NTFY_TOPIC;
+  process.env.NTFY_TOPIC = 'mock-topic';
+  try {
+    const { sendFailureAlert, stripAccents } = require('../lib/ahgora-failure-alert');
+    assert.equal(stripAccents('Não, ação, café, útil, avó, órgão'), 'Nao, acao, cafe, util, avo, orgao');
+    const calls = [];
+    global.fetch = async (url, options) => {
+      calls.push(options);
+      return { ok: true, status: 200 };
+    };
+    await sendFailureAlert('09:00', 'Falha de conexão');
+    const { handler } = require('../netlify/functions/ahgora-test-notification');
+    await handler({ httpMethod: 'POST' });
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].headers.Title, 'ALARM TRIGGER - Ahgora: batida nao confirmada');
+    assert.match(calls[0].body, /Falha de conexao/);
+    assert.equal(calls[1].headers.Title, 'ALARM TRIGGER - Ahgora: teste de falha');
+    assert.equal(calls[1].body, 'Teste de notificacao: simulacao de falha na batida.');
+    for (const call of calls) assert.equal(/\p{M}/u.test(call.body.normalize('NFD')), false);
+  } finally {
+    global.fetch = oldFetch;
+    if (oldTopic === undefined) delete process.env.NTFY_TOPIC;
+    else process.env.NTFY_TOPIC = oldTopic;
   }
 });

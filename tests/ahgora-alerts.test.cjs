@@ -22,7 +22,7 @@ test('all four triggers report dispatch failures and alert, without retry', asyn
         };
         const result = await handler();
         assert.equal(result.statusCode, status === 202 ? 202 : 502);
-        assert.equal(calls.length, status === 202 ? 1 : 2);
+        assert.equal(calls.length, status === 202 ? 1 : status === 'alert-failure' ? 4 : 2);
         if (status !== 202) assert.equal(JSON.parse(result.body).alerted, status !== 'alert-failure');
       }
     }
@@ -53,7 +53,7 @@ test('background reports missing NSR and never resubmits on ambiguous result', a
         calls.push({ url, options });
         if (calls.length === 1) return { ok: true, status: 200, text: async () => JSON.stringify(data) };
         assert.equal(options.headers.Title, 'ALARM TRIGGER - Ahgora: batida nao confirmada');
-          assert.equal(/\p{M}/u.test(options.body.normalize('NFD')), false);
+        assert.equal(/\p{M}/u.test(options.body.normalize('NFD')), false);
         return { ok: true, status: 200 };
       };
       await handler({ body: JSON.stringify({ slot: '12:00' }) });
@@ -95,5 +95,76 @@ test('manual test and dispatch alerts send accent-free ntfy messages', async () 
     global.fetch = oldFetch;
     if (oldTopic === undefined) delete process.env.NTFY_TOPIC;
     else process.env.NTFY_TOPIC = oldTopic;
+  }
+});
+
+test('alarm retries transient ntfy errors without retrying the punch', async () => {
+  const oldFetch = global.fetch;
+  const oldTopic = process.env.NTFY_TOPIC;
+  process.env.NTFY_TOPIC = 'mock-topic';
+  try {
+    let calls = 0;
+    global.fetch = async (url, options) => {
+      calls++;
+      assert.equal(options.headers.Title, 'ALARM TRIGGER - Ahgora: batida nao confirmada');
+      assert.ok(options.signal);
+      if (calls === 1) throw new Error('network');
+      return { ok: calls === 3, status: calls === 3 ? 200 : 503 };
+    };
+    const { sendFailureAlert } = require('../lib/ahgora-failure-alert');
+    assert.equal(await sendFailureAlert('12:00', 'Falha de conexão'), true);
+    assert.equal(calls, 3);
+  } finally {
+    global.fetch = oldFetch;
+    if (oldTopic === undefined) delete process.env.NTFY_TOPIC;
+    else process.env.NTFY_TOPIC = oldTopic;
+  }
+});
+
+test('background handles API timeout, invalid JSON, invalid receipt and cache warning', async () => {
+  const oldFetch = global.fetch;
+  const oldDate = global.Date;
+  const oldRandom = Math.random;
+  const oldTopic = process.env.NTFY_TOPIC;
+  const oldExtra = process.env.AHGORA_EXTRA_NONWORK_DATES;
+  process.env.NTFY_TOPIC = 'mock-topic';
+  delete process.env.AHGORA_EXTRA_NONWORK_DATES;
+  global.Date = class extends oldDate {
+    constructor(...args) { super(...(args.length ? args : ['2026-12-02T15:00:00Z'])); }
+  };
+  Math.random = () => 0;
+  try {
+    const { handler } = require('../netlify/functions/ahgora-clock-background');
+    for (const mode of ['timeout', 'invalid-json', 'bad-flags', 'invalid-nsr', 'cache-warning']) {
+      let punches = 0, alarms = 0;
+      global.fetch = async (url, options) => {
+        if (url.endsWith('/api/ahgora')) {
+          punches++;
+          assert.ok(options.signal);
+          if (mode === 'timeout') throw new Error('timeout');
+          const data = mode === 'bad-flags' ? { ok: 'true', punched: true, nsr: 123 }
+            : mode === 'invalid-nsr' ? { ok: true, punched: true, nsr: 'invalid' }
+            : { ok: true, punched: true, nsr: 123, cacheWarning: 'Falha de conexão' };
+          return { ok: true, status: 200, text: async () => mode === 'invalid-json' ? '<html>' : JSON.stringify(data) };
+        }
+        alarms++;
+        assert.equal(options.headers.Title, mode === 'cache-warning'
+          ? 'ALARM TRIGGER - Ahgora: falha durante batida confirmada'
+          : 'ALARM TRIGGER - Ahgora: batida nao confirmada');
+        assert.equal(/\p{M}/u.test(options.body.normalize('NFD')), false);
+        return { ok: true, status: 200 };
+      };
+      await handler({ body: JSON.stringify({ slot: '12:00' }) });
+      assert.equal(punches, 1);
+      assert.equal(alarms, 1);
+    }
+  } finally {
+    global.fetch = oldFetch;
+    global.Date = oldDate;
+    Math.random = oldRandom;
+    if (oldTopic === undefined) delete process.env.NTFY_TOPIC;
+    else process.env.NTFY_TOPIC = oldTopic;
+    if (oldExtra === undefined) delete process.env.AHGORA_EXTRA_NONWORK_DATES;
+    else process.env.AHGORA_EXTRA_NONWORK_DATES = oldExtra;
   }
 });

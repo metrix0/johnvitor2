@@ -34,7 +34,7 @@ exports.handler = async function(event) {
         'Tags': 'warning,rotating_light',
         'Click': `${SITE_URL}/ahgora`
       },
-      body: 'Teste de notificação: simulação de falha na batida.'
+      body: 'Teste de notificacao: simulacao de falha na batida.'
     });
 
     if (!response.ok) {

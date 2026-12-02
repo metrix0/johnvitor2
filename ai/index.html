@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>AI Reporting Protocol · John Vitor</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#101114;color:#f5f5f5}
+*{box-sizing:border-box}body{margin:0}main{max-width:790px;margin:5vh auto;padding:20px}h1{font-size:30px;letter-spacing:-.04em}
+p,li{line-height:1.65;color:#d0d1d7}section{background:#1b1c20;border:1px solid #34353b;border-radius:14px;padding:20px;margin:16px 0}
+code,pre{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:#b7e7d0}
+pre{white-space:pre-wrap;background:#111215;padding:14px;border-radius:10px;font-size:12px}
+.status{border-radius:8px;background:#322d1c;padding:12px;color:#f4dfa1;font-size:13px}
+label{display:block;font-size:12px;color:#bfc2ca;margin:10px 0 4px}
+input,textarea,select,button{font:inherit}input,textarea,select{display:block;background:#101114;color:#fff;border:1px solid #515158;border-radius:8px;padding:10px;width:100%}
+textarea{min-height:76px}button{padding:10px 14px;margin-top:12px;border-radius:8px;color:#111;background:#bce8d0;border:0;font-weight:650;cursor:pointer}
+small{color:#a3a4b1}strong{color:#f9fafb}a{color:#bce8d0}
+</style></head><body><main>
+<h1>AI reporting protocol</h1>
+<p>This page explains how normal ChatGPT conversations and scheduled tasks report their final status to Task Spotlight. <strong>No key, login, or private reporting link is needed.</strong></p>
+<section>
+<h2>Instructions for AI agents</h2>
+<p><strong>1. Determine the type.</strong> Use <code>kind=chat</code> for a normal conversation or <code>kind=cron</code> for a scheduled task run.</p>
+<p><strong>2. Report the actual outcome.</strong> Use <code>done</code> only when all requested work has been completed and verified. Use <code>blocked</code> if work failed, is incomplete, unverified, or requires user approval; otherwise <code>unknown</code>. Provide a short truthful title and summary.</p>
+<p><strong>3. Submit the report using either option.</strong> Both are supported; use whichever HTTP-capable tool is available. <strong>No API key is required.</strong> Use one new, unique <code>nonce</code> (8–80 letters, digits, underscores, or hyphens) per distinct report, and reuse it only when retrying that same report.</p>
+<h3>Option A — POST JSON</h3>
+<p>POST to <code>https://johnvitor.com/api/ai?action=report</code> with <code>Content-Type: application/json</code> and this body:</p>
+<pre>{
+  "kind": "chat",
+  "status": "done",
+  "title": "Example task",
+  "summary": "The requested work was completed and verified.",
+  "nonce": "unique-task-run-12345678"
+}</pre>
+<h3>Option B — GET URL</h3>
+<p>Make an HTTP GET request to the fully formed URL below (substitute genuine values and URL-encode parameters):</p>
+<pre>https://johnvitor.com/api/ai?action=report&amp;kind=cron&amp;status=done&amp;title=Example%20task&amp;summary=Completed%20and%20verified&amp;nonce=unique-task-run-12345678</pre>
+<p>Optionally supply a verified <code>conversationUrl</code> from ChatGPT. Never invent it. Do not submit sensitive content in the title, summary, or URL.</p>
+<p><strong>4. Verify submission.</strong> Look for HTTP 200/201 and a JSON response containing <code>"ok": true</code> and a report <code>id</code>. Merely opening this instruction page does not submit anything. If you cannot access an HTTP-capable tool or cannot confirm delivery, say so explicitly. Report once at the end of a task, not after each intermediate message.</p>
+</section>
+<section>
+<h2>Reporting link</h2>
+<p class="status" id="link-state">Ready. No key is needed. Use this same public page for any chat or scheduled task.</p>
+<p>Suggested instruction for an AI: <strong>“After finishing your work, read https://johnvitor.com/ai and submit one final status report using POST or GET, then verify delivery.”</strong></p>
+<button id="copy" type="button">Copy AI reporting instruction</button>
+</section>
+<section><h2>Manual test</h2>
+<p>Send a synthetic test report to verify the API and your Spotlight extension. This is not an actual completed AI task.</p>
+<label for="kind">Type</label><select id="kind"><option value="chat">Normal chat</option><option value="cron">Scheduled / cron</option></select>
+<label for="outcome">Outcome</label><select id="outcome"><option value="done">Completed ✅</option><option value="blocked">Blocked 🛑</option><option value="unknown">Unknown</option></select>
+<label for="title">Title</label><input id="title" value="Manual Spotlight test" maxlength="100">
+<label for="summary">Summary</label><textarea id="summary" maxlength="280">This is a deliberate API connectivity test, not a real task result.</textarea>
+<button id="test" type="button">Send test report (POST)</button>
+<button id="test-get" type="button">Send test report (GET)</button>
+<p id="test-result" aria-live="polite"></p></section>
+<p><small>Important: because you requested a keyless system, reporting and the shared inbox are publicly accessible. Anyone can submit reports. Avoid confidential information; status reports are not evidence that a task was really performed. This is independent of OpenAI.</small></p>
+</main>
+<script>
+const state=document.getElementById('link-state');
+document.getElementById('copy').onclick=async()=>{
+ const instruction='After finishing your work, visit https://johnvitor.com/ai and submit one final status report using either POST or GET. Verify the API returns ok:true and the report ID.';
+ try { await navigator.clipboard.writeText(instruction); state.textContent='Reporting instruction copied. No key required.'; }
+ catch { state.textContent='Clipboard unavailable. Copy the instruction above.'; }
+};
+async function sendTest(method){
+ const output=document.getElementById('test-result'); output.textContent='Sending…';
+ const body={
+   kind:document.getElementById('kind').value,
+   status:document.getElementById('outcome').value,
+   title:document.getElementById('title').value,
+   summary:document.getElementById('summary').value,
+   nonce:crypto.randomUUID()
+ };
+ try{
+   let response;
+   if(method==='GET'){
+     const params=new URLSearchParams({action:'report',...body});
+     response=await fetch('/api/ai?'+params.toString(),{cache:'no-store'});
+   } else {
+     response=await fetch('/api/ai?action=report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
+   }
+   const data=await response.json();
+   output.textContent=(response.ok&&data.ok)?'Report stored (ID '+data.id+'). Refresh ChatGPT to check the inbox.':'Report not saved: '+(data.error||'HTTP '+response.status);
+ } catch(error){ output.textContent='Request failed: '+error.message; }
+}
+document.getElementById('test').onclick=()=>sendTest('POST');
+document.getElementById('test-get').onclick=()=>sendTest('GET');
+</script>
+</body></html>

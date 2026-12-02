@@ -1,0 +1,12 @@
+/api/notion /.netlify/functions/notion 200
+/api/scrape /.netlify/functions/scrape 200
+/api/ahgora /.netlify/functions/ahgora 200
+/api/toggle-preview-deploy /.netlify/functions/preview-toggle-v2 200
+/api/preview-deploy-status /.netlify/functions/preview-status-v2 200
+/api/merge /.netlify/functions/merge 200
+/avalarm /.netlify/functions/avalarm 200
+/api/ai /.netlify/functions/ai 200
+/game2/test /game2/index.html 200
+/game2/test/ /game2/index.html 200
+/countdown /countdown/index.html 200
+/countdown/ /countdown/index.html 200

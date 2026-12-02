@@ -1,3 +1,4 @@
+const { stripAccents } = require('../../lib/ahgora-failure-alert');
 const SITE_URL = 'https://johnvitor.com';
 const TIME_ZONE = 'America/Sao_Paulo';
 const DEFAULT_NTFY_SERVER = 'https://ntfy.sh';
@@ -115,12 +116,12 @@ async function sendFailureAlert(slot, reason) {
       method: 'POST',
       headers: {
         'Content-Type': 'text/plain; charset=utf-8',
-        'Title': 'ALARM TRIGGER - Ahgora: batida não confirmada',
+        'Title': 'ALARM TRIGGER - Ahgora: batida nao confirmada',
         'Priority': '5',
         'Tags': 'warning,rotating_light',
         'Click': `${SITE_URL}/ahgora`
       },
-      body: `Batida das ${slot}: ${reason}`
+      body: stripAccents(`Batida das ${slot}: ${reason}`)
     });
 
     if (!response.ok) {

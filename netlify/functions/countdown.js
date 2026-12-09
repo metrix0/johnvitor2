@@ -58,14 +58,40 @@ async function getPluggyApiKey(env) {
   if (!auth || !auth.apiKey) throw new Error("Pluggy authentication failed");
   return auth.apiKey;
 }
-async function getInvestments(env) {
-  const apiKey = await getPluggyApiKey(env);
+function getItem(itemId, headers) {
+  return pluggy("/items/" + encodeURIComponent(itemId), { headers });
+}
+function investmentSync(item, now = Date.now()) {
+  const productUpdated = item.statusDetail?.investments?.isUpdated;
+  const lastUpdated = typeof item.lastUpdatedAt === "string" ? Date.parse(item.lastUpdatedAt) : NaN;
+  let syncState = "unverified";
+  let message = "A Pluggy não confirmou a atualização dos investimentos.";
+  if (["OUTDATED", "LOGIN_ERROR", "WAITING_USER_INPUT", "WAITING_USER_ACTION"].includes(item.status) ||
+      item.executionStatus === "USER_AUTHORIZATION_PENDING") {
+    syncState = "error";
+    message = "A conexão precisa de atenção no Meu Pluggy. O saldo exibido pode estar desatualizado.";
+  } else if (item.status === "UPDATING") {
+    syncState = "pending";
+    message = "O banco ainda está sincronizando. O saldo exibido pode estar desatualizado.";
+  } else if (item.status === "UPDATED" && (productUpdated === false ||
+      (item.executionStatus === "PARTIAL_SUCCESS" && productUpdated !== true))) {
+    syncState = "partial";
+    message = "A Pluggy não atualizou os investimentos nesta sincronização. O saldo exibido pode estar desatualizado.";
+  } else if (item.status === "UPDATED" && (item.executionStatus === "SUCCESS" || productUpdated === true)) {
+    const stale = Number.isFinite(lastUpdated) && now - lastUpdated > 48 * 60 * 60 * 1000;
+    return {
+      syncState: stale ? "stale" : "completed",
+      investmentSyncedAt: Number.isFinite(lastUpdated) ? new Date(lastUpdated).toISOString() : null,
+      ...(stale ? { message: "A última sincronização confirmada tem mais de 48 horas." } : {})
+    };
+  }
+  return { syncState, investmentSyncedAt: null, message };
+}
+async function listInvestments(itemId, headers) {
   const investments = [];
   for (let page = 1; page <= 20; page++) {
-    const query = new URLSearchParams({ itemId: env.PLUGGY_ITEM_ID, page: String(page), pageSize: "500" });
-    const result = await pluggy("/investments?" + query.toString(), {
-      headers: { "X-API-KEY": apiKey }
-    });
+    const query = new URLSearchParams({ itemId, page: String(page), pageSize: "500" });
+    const result = await pluggy("/investments?" + query.toString(), { headers });
     if (!Array.isArray(result.results)) throw new Error("Unexpected investments response");
     investments.push(...result.results);
     if (!result.totalPages || page >= result.totalPages) break;
@@ -75,12 +101,29 @@ async function getInvestments(env) {
   // savings/current accounts, credit card limits or withdrawn/pending positions.
   const active = investments.filter(position =>
     position && position.currencyCode === "BRL" &&
-    (position.status == null || position.status === "ACTIVE") &&
-    typeof position.balance === "number" && Number.isFinite(position.balance)
+    (position.status == null || position.status === "ACTIVE")
   );
-  if (!active.length) return { bankState: "empty", balance: null };
-  const sum = Math.round(active.reduce((total, position) => total + position.balance, 0) * 100) / 100;
-  return { bankState: "ok", balance: sum };
+  const valued = active.filter(position => Number.isFinite(position.balance));
+  const dates = valued.map(position => validDate(typeof position.date === "string" ? position.date.slice(0, 10) : null))
+    .filter(Boolean).sort();
+  const sum = Math.round(valued.reduce((total, position) => total + position.balance, 0) * 100) / 100;
+  return {
+    bankState: valued.length ? "ok" : "empty",
+    balance: valued.length ? sum : null,
+    missingBalanceCount: active.length - valued.length,
+    oldestValuationDate: dates[0] || null,
+    newestValuationDate: dates.at(-1) || null
+  };
+}
+async function getInvestments(env) {
+  const headers = { "X-API-KEY": await getPluggyApiKey(env) };
+  const [investments, sync] = await Promise.all([
+    listInvestments(env.PLUGGY_ITEM_ID, headers),
+    getItem(env.PLUGGY_ITEM_ID, headers).then(item => investmentSync(item)).catch(() => ({
+      syncState: "unverified", message: "Não foi possível verificar se o saldo está atualizado."
+    }))
+  ]);
+  return { ...investments, ...sync };
 }
 
 const saoPauloDate = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" });
@@ -121,7 +164,7 @@ async function getTransactions(env, dates) {
     .map(id => id.trim()).filter(Boolean));
   const connections = await Promise.all([...itemIds].map(async itemId => {
     const [item, accounts] = await Promise.all([
-      pluggy("/items/" + encodeURIComponent(itemId), { headers }),
+      getItem(itemId, headers),
       pluggy("/accounts?" + new URLSearchParams({ itemId }), { headers })
     ]);
     if (!Array.isArray(accounts.results) || accounts.totalPages > 1) throw new Error("Unexpected accounts response");
@@ -231,12 +274,8 @@ exports.handler = async function handler(event) {
     if (pluggyMissing) return reply(503, { message: "Integração Pluggy não configurada." });
     try {
       const apiKey = await getPluggyApiKey(env);
-      const item = await pluggy("/items/" + encodeURIComponent(env.PLUGGY_ITEM_ID), {
-        headers: { "X-API-KEY": apiKey }
-      });
-      const syncState = item.status === "UPDATED" ? "completed" :
-        ["OUTDATED", "LOGIN_ERROR", "WAITING_USER_INPUT"].includes(item.status) ? "error" : "pending";
-      return reply(200, { syncState, ...(syncState === "error" ? { message: "A sincronização precisa de atenção no Meu Pluggy." } : {}) });
+      const item = await getItem(env.PLUGGY_ITEM_ID, { "X-API-KEY": apiKey });
+      return reply(200, investmentSync(item));
     } catch (_) {
       return reply(502, { message: "Não foi possível verificar a sincronização no Pluggy." });
     }

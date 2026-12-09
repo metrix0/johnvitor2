@@ -88,7 +88,7 @@ h1{font-size:12px;font-weight:570;margin:0 0 7px;color:#8c7d88}
       <div class="label">Valor faltante</div>
       <div class="amount-main" id="remaining">R$ —</div>
       <div class="metrics">
-        <div class="metric"><div class="label">Investimento atual</div><div class="metric-value" id="balance">R$ —</div></div>
+        <div class="metric"><div class="label">Saldo líquido informado</div><div class="metric-value" id="balance">R$ —</div></div>
         <div class="metric"><div class="label">Meta</div><div class="metric-value" id="goal">R$ —</div></div>
         <div class="metric" id="credit-metric" hidden><div class="label">Credit $</div><div class="metric-value" id="credit">R$ —</div></div>
       </div>
@@ -157,6 +157,25 @@ h1{font-size:12px;font-weight:570;margin:0 0 7px;color:#8c7d88}
     el("date-label").textContent=new Intl.DateTimeFormat("pt-BR",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(end.y,end.m-1,end.d)));
   }
   function message(text,isError){el("message").textContent=text||"";el("message").classList.toggle("error",!!isError)}
+  function investmentMessage(data){
+    var details=[];
+    if(data.message)details.push(data.message);
+    if(data.missingBalanceCount>0)details.push("A Pluggy não informou o saldo líquido de todos os investimentos ativos.");
+    if(data.investmentSyncedAt){
+      var synced=new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short",timeZone:"America/Sao_Paulo"});
+      details.push("Sincronização dos investimentos: "+synced.format(new Date(data.investmentSyncedAt))+".");
+    }
+    if(data.oldestValuationDate){
+      var valuation=new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeZone:"UTC"});
+      var first=valuation.format(new Date(data.oldestValuationDate));
+      var last=valuation.format(new Date(data.newestValuationDate));
+      details.push("Data-base "+(first===last?first:first+" a "+last)+".");
+    }
+    if(data.bankState==="empty"&&!data.missingBalanceCount){
+      details.push("Nenhum investimento ativo em reais foi retornado. Confira as permissões no Meu Pluggy.");
+    }
+    message(details.join(" "),Boolean(data.missingBalanceCount||data.syncState!=="completed"));
+  }
   function update(data){
     surgeryDate=data.surgeryDate||null;
     var balance=data.balance,goal=data.goal;
@@ -171,9 +190,8 @@ h1{font-size:12px;font-weight:570;margin:0 0 7px;color:#8c7d88}
     var progress=Number.isFinite(goal)&&goal>0&&Number.isFinite(balance)?Math.max(0,Math.min(100,Math.max(balance,0)/goal*100)):0;
     el("progress-fill").style.width=progress+"%";
     el("progress").setAttribute("aria-valuenow",String(Math.round(progress)));
-    if(data.bankState==="ok")message("");
+    if(data.bankState==="ok"||data.bankState==="empty")investmentMessage(data);
     else if(data.bankState==="needs_setup")message("Configuração pendente: "+data.missing.join(", "));
-    else if(data.bankState==="empty")message("Nenhum investimento ativo em reais disponível nesta conexão. Confira as permissões de investimentos do Meu Pluggy.");
     else message(data.message||"Não foi possível consultar os investimentos.",true);
   }
   function showTransactions(data){
@@ -235,6 +253,17 @@ h1{font-size:12px;font-weight:570;margin:0 0 7px;color:#8c7d88}
     }
     return pluggyScriptPromise;
   }
+  async function waitForInvestmentSync(){
+    message("Verificando a sincronização dos investimentos...");
+    for(var attempt=0;attempt<24;attempt++){
+      if(attempt>0)await new Promise(function(resolve){setTimeout(resolve,5000)});
+      var response=await fetch(api+"?syncStatus=1",{method:"GET",headers:{"Authorization":"Bearer "+access},cache:"no-store",signal:AbortSignal.timeout(25000)});
+      var status=await response.json().catch(function(){return {}});
+      if(!response.ok)throw new Error(status.message||"Erro ao verificar sincronização.");
+      if(status.syncState!=="pending"){await load();return}
+    }
+    message("O banco ainda está sincronizando. O saldo exibido pode estar desatualizado.",true);
+  }
   async function openPluggyConnect(result){
     await loadPluggyConnect();
     var done=false;
@@ -251,8 +280,9 @@ h1{font-size:12px;font-weight:570;margin:0 0 7px;color:#8c7d88}
       onSuccess:async function(){
         if(done)return;
         done=true;
-        message("Conexão atualizada. Consultando investimentos...");
-        try{await load()}finally{finishRefresh()}
+        try{await waitForInvestmentSync()}
+        catch(error){message(error.message||"Não foi possível verificar a sincronização.",true)}
+        finally{finishRefresh()}
       },
       onError:function(){
         closeWithMessage("Não foi possível concluir a sincronização. Confira a conexão no Meu Pluggy.",true);
@@ -281,16 +311,7 @@ h1{font-size:12px;font-weight:570;margin:0 0 7px;color:#8c7d88}
         widgetOpened=true;
         return;
       }
-      message("Sincronizando com o banco...");
-      for(var attempt=0;attempt<24;attempt++){
-        await new Promise(function(resolve){setTimeout(resolve,5000)});
-        var statusResponse=await fetch(api+"?syncStatus=1",{method:"GET",headers:{"Authorization":"Bearer "+access},cache:"no-store"});
-        var status=await statusResponse.json().catch(function(){return {}});
-        if(!statusResponse.ok)throw new Error(status.message||"Erro ao verificar sincronização.");
-        if(status.syncState==="completed"){await load();return}
-        if(status.syncState==="error")throw new Error(status.message||"A sincronização não foi concluída.");
-      }
-      message("O banco ainda está sincronizando. Os dados serão atualizados na próxima consulta.");
+      await waitForInvestmentSync();
     }catch(error){message(error.message||"Não foi possível atualizar os investimentos.",true)}
     finally{if(!widgetOpened)finishRefresh()}
   }
@@ -306,7 +327,7 @@ h1{font-size:12px;font-weight:570;margin:0 0 7px;color:#8c7d88}
   if(access){el("login-form").hidden=true;el("refresh-button").hidden=transactionView;load()}
   renderClock();
   setInterval(renderClock,60000);
-  if(!transactionView)setInterval(function(){if(access)load()},30*60*1000);
+  if(!transactionView)setInterval(function(){if(access&&!refreshing)load()},30*60*1000);
 })();
 </script>
 </body>

@@ -75,6 +75,7 @@ test("sums active net investments only, excluding checking accounts, cards, with
   const response = await handler(request(secret)), result = body(response);
   assert.equal(result.bankState, "ok");
   assert.equal(result.balance, 6000);
+  assert.equal(result.grossBalance, null);
   assert.equal(result.syncState, "completed");
   assert.ok(result.investmentSyncedAt);
   assert.equal(result.missingBalanceCount, 1);
@@ -85,6 +86,19 @@ test("sums active net investments only, excluding checking accounts, cards, with
   assert.equal(calls.filter(u => u.includes("/investments?")).length, 2);
   assert.equal(calls.some(u => u.includes("/accounts?")), false);
   assert.equal(response.headers["Cache-Control"].includes("no-store"), true);
+});
+test("returns gross investment totals separately from the net balance used for the savings goal", async () => {
+  env();
+  mockInvestments([[
+    { status: "ACTIVE", currencyCode: "BRL", balance: 3200.11, amount: 3700.22, amountOriginal: 3000 },
+    { currencyCode: "BRL", balance: 1000.90, amount: 1110.81, amountOriginal: 1000 },
+    { status: "PENDING", currencyCode: "BRL", balance: 500, amount: 500 },
+    { status: "TOTAL_WITHDRAWAL", currencyCode: "BRL", balance: 500, amount: 500 },
+    { status: "ACTIVE", currencyCode: "USD", balance: 500, amount: 500 }
+  ]]);
+  const result = body(await handler(request(secret)));
+  assert.equal(result.balance, 4201.01);
+  assert.equal(result.grossBalance, 4811.03);
 });
 test("retains the available balance with a warning when investment sync failed or cannot be verified", async () => {
   env();

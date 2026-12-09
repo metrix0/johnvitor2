@@ -97,19 +97,23 @@ async function listInvestments(itemId, headers) {
     if (!result.totalPages || page >= result.totalPages) break;
     if (page === 20) throw new Error("Investment pagination limit exceeded");
   }
-  // The investment balance is NET of tax/fees. Do not include checking,
-  // savings/current accounts, credit card limits or withdrawn/pending positions.
+  // Use active investment positions only. Pluggy's amount is gross and its
+  // balance is net of taxes and fees.
   const active = investments.filter(position =>
     position && position.currencyCode === "BRL" &&
     (position.status == null || position.status === "ACTIVE")
   );
   const valued = active.filter(position => Number.isFinite(position.balance));
+  const grossBalance = active.length && active.every(position => Number.isFinite(position.amount))
+    ? Math.round(active.reduce((total, position) => total + position.amount, 0) * 100) / 100
+    : null;
   const dates = valued.map(position => validDate(typeof position.date === "string" ? position.date.slice(0, 10) : null))
     .filter(Boolean).sort();
   const sum = Math.round(valued.reduce((total, position) => total + position.balance, 0) * 100) / 100;
   return {
-    bankState: valued.length ? "ok" : "empty",
+    bankState: valued.length || grossBalance !== null ? "ok" : "empty",
     balance: valued.length ? sum : null,
+    grossBalance,
     missingBalanceCount: active.length - valued.length,
     oldestValuationDate: dates[0] || null,
     newestValuationDate: dates.at(-1) || null

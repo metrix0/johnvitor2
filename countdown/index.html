@@ -160,7 +160,7 @@ h1{font-size:12px;font-weight:570;margin:0 0 7px;color:#8c7d88}
   function update(data){
     surgeryDate=data.surgeryDate||null;
     var balance=data.balance,goal=data.goal;
-    el("balance").textContent=money(balance);
+    el("balance").textContent=money(data.grossBalance);
     el("goal").textContent=money(goal);
     el("credit-metric").hidden=!Number.isFinite(data.credit);
     el("credit").textContent=money(data.credit);

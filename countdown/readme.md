@@ -6,9 +6,11 @@ Small, horizontally arranged widget for a private Notion embed. The Netlify
 Function serves a surgery-date countdown and a savings-goal calculation.
 
 ## Investments, not checking accounts
-The widget uses Pluggy's GET /investments?itemId=... endpoint, adds together
-the net current "balance" of ACTIVE BRL investments (and positions with missing
-status), and ignores pending/fully withdrawn positions and non-BRL positions.
+The widget uses Pluggy's GET /investments?itemId=... endpoint. It sums the gross
+"amount" of active BRL investments for "Investimento atual" and uses the net
+"balance" for the savings goal and progress. Positions with a missing status are
+included. Pending, fully withdrawn and non-BRL positions are excluded. If any
+included position lacks a gross amount, the gross total is unavailable.
 It **does not** read bank checking, credit card, or account balances. If the
 C6 connection lacks investment permissions or coverage, the widget displays
 "R$ —" and an informative message, not a fabricated zero. The displayed

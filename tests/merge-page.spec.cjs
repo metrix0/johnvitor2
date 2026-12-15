@@ -33,7 +33,10 @@ async function setup(mock, options = {}) {
     if (body.action === 'deploy-status') {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
         ok: true, deployments: {
-          main: { state: 'success', sha: null, url: 'https://www.imenuapp.com.br', history: [] },
+          main: { state: 'success', sha: merged.sha, url: 'https://www.imenuapp.com.br',
+            workflow: { sha: merged.sha, state: 'pending', url: 'https://github.com/metrix0/imenu/actions/runs/13',
+              trackedSha: body.deploySha, trackedRun: body.deploySha ? { sha: body.deploySha, state: options.productionState?.() || 'pending', url: 'https://github.com/metrix0/imenu/actions/runs/13' } : null },
+            history: [{ sha: merged.sha, state: options.productionState?.() || 'pending', url: 'https://github.com/metrix0/imenu/actions/runs/13' }] },
           preview: { state: 'pending', sha: SHA, url: 'https://github.com/metrix0/imenu/actions/runs/10',
             history: [
               { state: 'pending', sha: SHA, date: '2026-10-16T13:00:00Z', url: 'https://github.com/metrix0/imenu/actions/runs/10' },
@@ -71,9 +74,11 @@ test('iMenu displays both deployment statuses without affecting Engravida', asyn
   await expect(card.locator('.deploy-row')).toHaveCount(2);
   await expect(card.locator('[data-branch="main"] .deploy-state')).toHaveText('Healthy');
   await expect(card.locator('[data-branch="preview"] .deploy-state')).toHaveText('Deploying');
-  await expect(card.locator('[data-branch="main"] .deploy-links a')).toHaveAttribute('href', 'https://www.imenuapp.com.br/');
+  await expect(card.locator('[data-branch="main"] .deploy-links a').first()).toHaveAttribute('href', 'https://www.imenuapp.com.br/');
   await expect(card.locator('[data-branch="preview"] .deploy-history li')).toHaveCount(3);
-  await expect(card.locator('[data-branch="main"] .deploy-history')).toContainText('history unavailable');
+  await expect(card.locator('[data-branch="main"] .deploy-history li')).toHaveCount(1);
+  await expect(card.locator('.step')).toHaveCount(4);
+  await expect(page.locator('[data-id="engravida"] .step')).toHaveCount(3);
   await expect(page.locator("#imenu-preview-summary .deploy-state")).toHaveText("Deploying");
   await expect(page.locator("#imenu-preview-summary .preview-summary-sha")).toHaveText(SHA.slice(0, 7));
   await expect(page.locator("#imenu-preview-summary .preview-summary-link a")).toHaveAttribute("href", "https://github.com/metrix0/imenu/actions/runs/10");
@@ -86,6 +91,29 @@ test('iMenu displays both deployment statuses without affecting Engravida', asyn
   await expect(page.locator("#imenu-preview-refresh")).toBeEnabled();
   await expect(page.locator('[data-id="engravida"] .deployments')).toHaveCount(0);
   expect(errors).toEqual([]);
+  await context.close();
+});
+test('deployment step follows exact merged commit and updates without another merge', async () => {
+  let productionState = 'pending';
+  const { context, page, card, calls } = await setup(body => {
+    if (body.project === 'engravida') return synced;
+    if (body.action === 'validate') return ready;
+    if (body.action === 'merge') return merged;
+    return status;
+  }, { productionState: () => productionState, viewport: { width: 390, height: 844 } });
+  await card.locator('button[data-project="imenu"]').click();
+  const step = card.locator('.deployment-step');
+  await expect(step).toHaveAttribute('data-state', 'active');
+  await expect(step).toContainText('Deploying');
+  productionState = 'failure';
+  await page.locator('#imenu-preview-refresh').click();
+  await expect(step).toHaveAttribute('data-state', 'error');
+  productionState = 'success';
+  await page.locator('#imenu-preview-refresh').click();
+  await expect(step).toHaveAttribute('data-state', 'done');
+  await expect(step).toContainText('Workflow passed');
+  expect(calls.filter(call => call.action === 'merge')).toHaveLength(1);
+  if (process.env.MERGE_SCREENSHOTS) await card.screenshot({ path: `${process.env.MERGE_SCREENSHOTS}/deploy.png` });
   await context.close();
 });
 test('queued → running → passed → merged remains visible after refresh and reload', async () => {

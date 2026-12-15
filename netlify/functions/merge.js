@@ -414,17 +414,11 @@ function deploymentRunState(run) {
   return "failure";
 }
 
-async function getImenuDeployments(repo) {
-  const [preview, actions, productionState] = await Promise.all([
-    github(repo, "/branches/preview"),
-    github(repo, "/actions/runs?branch=preview&per_page=100"),
-    productionHealth()
-  ]);
-  const previewSha = preview?.commit?.sha || null;
+function summarizeDeployments(branch, actions, sha, trackedSha) {
   const runs = (Array.isArray(actions?.workflow_runs) ? actions.workflow_runs : [])
-    .filter(run => run?.path === ".github/workflows/deploy-vps-preview.yml")
+    .filter(run => run?.path === ".github/workflows/deploy-vps-" + (branch === "main" ? "production" : "preview") + ".yml")
     .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-  const currentRun = runs.find(run => run.head_sha === previewSha) || null;
+  const currentRun = runs.find(run => run.head_sha === sha) || null;
   const summarize = run => run ? ({
     state: deploymentRunState(run),
     sha: run.head_sha || null,
@@ -434,17 +428,34 @@ async function getImenuDeployments(repo) {
     runNumber: Number.isSafeInteger(run.run_number) ? run.run_number : null,
     url: run.html_url || null
   }) : null;
-  const lastSuccess = runs.find(run => deploymentRunState(run) === "success") || null;
   return {
-    main: { state: productionState, sha: null, url: "https://www.imenuapp.com.br", history: [] },
-    preview: {
-      state: !currentRun && runs.length ? "not_deployed" : deploymentRunState(currentRun),
-      sha: previewSha,
-      url: currentRun?.html_url || null,
-      latestRun: summarize(runs[0]),
-      lastSuccess: summarize(lastSuccess),
-      history: runs.slice(0, 5).map(summarize)
-    }
+    state: !currentRun && runs.length ? "not_deployed" : deploymentRunState(currentRun),
+    sha,
+    url: currentRun?.html_url || null,
+    latestRun: summarize(runs[0]),
+    lastSuccess: summarize(runs.find(run => deploymentRunState(run) === "success")),
+    history: runs.slice(0, 5).map(summarize),
+    ...(trackedSha ? { trackedSha, trackedRun: summarize(runs.find(run => run.head_sha === trackedSha)) } : {})
+  };
+}
+
+async function getImenuDeployments(repo, trackedSha) {
+  const [preview, actions, productionState, main, productionActions] = await Promise.all([
+    github(repo, "/branches/preview"),
+    github(repo, "/actions/runs?branch=preview&per_page=100"),
+    productionHealth(),
+    github(repo, "/branches/main").catch(() => null),
+    github(repo, "/actions/runs?branch=main&per_page=100").catch(() => null)
+  ]);
+  const mainSha = main?.commit?.sha || null;
+  const workflow = summarizeDeployments("main", productionActions, mainSha, trackedSha);
+  if (trackedSha && !workflow.trackedRun && productionActions) {
+    const matching = await github(repo, "/actions/runs?branch=main&per_page=100&head_sha=" + trackedSha).catch(() => null);
+    workflow.trackedRun = summarizeDeployments("main", matching, mainSha, trackedSha).trackedRun;
+  }
+  return {
+    main: { state: productionState, sha: mainSha, url: "https://www.imenuapp.com.br", history: workflow.history, workflow },
+    preview: summarizeDeployments("preview", actions, preview?.commit?.sha || null)
   };
 }
 
@@ -490,7 +501,10 @@ exports.handler = async function(event) {
       if (body.project !== "imenu") {
         return json(400, { ok: false, error: "Deployment status is only available for iMenu." });
       }
-      return json(200, { ok: true, deployments: await getImenuDeployments(repo) });
+      if (body.deploySha !== undefined && !/^[a-f0-9]{40}$/.test(body.deploySha)) {
+        return json(400, { ok: false, error: "Invalid deployment commit." });
+      }
+      return json(200, { ok: true, deployments: await getImenuDeployments(repo, body.deploySha) });
     }
 
     // Once created, the PR keeps the exact snapshot across all validation polls.

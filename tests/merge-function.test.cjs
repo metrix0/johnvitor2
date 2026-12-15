@@ -25,6 +25,7 @@ function setup(overrides = {}) {
     if (overrides[path]) return overrides[path](options, calls);
     if (path === '/compare/main...preview' || path === `/compare/main...${SHA}`) return Response.json(comparison);
     if (path === '/branches/preview') return Response.json({ commit: { sha: SHA } });
+    if (path === '/branches/main') return Response.json({ commit: { sha: 'b'.repeat(40) } });
     if (path === '/pulls') return Response.json(method === 'POST' ? SNAPSHOT_PR : [SNAPSHOT_PR]);
     if (path === '/git/refs') return Response.json({ ref: 'refs/heads/merge-snapshot-' + SHA });
     if (method === 'DELETE' && path === '/git/refs/heads/merge-snapshot-' + SHA) return new Response(null, { status: 204 });
@@ -63,14 +64,31 @@ test('VPS statuses use production health and last five preview workflow runs', a
   });
   const data = await run('deploy-status');
   assert.equal(data.ok, true);
-  assert.deepEqual(data.deployments.main, { state: 'success', sha: null, url: 'https://www.imenuapp.com.br', history: [] });
+  assert.equal(data.deployments.main.state, 'success');
+  assert.equal(data.deployments.main.sha, 'b'.repeat(40));
+  assert.deepEqual(data.deployments.main.history, []);
   assert.equal(data.deployments.preview.state, 'success');
   assert.equal(data.deployments.preview.sha, SHA);
   assert.equal(data.deployments.preview.history.length, 4);
   assert.deepEqual(data.deployments.preview.history.map(x => x.state), ['success', 'failure', 'success', 'success']);
   assert.equal(data.deployments.preview.url, 'https://github.com/metrix0/imenu/actions/runs/12');
-  assert.deepEqual(calls.map(x => x.path), ['/branches/preview', '/actions/runs', '/api/health']);
+  assert.deepEqual(calls.map(x => x.path), ['/branches/preview', '/actions/runs', '/api/health', '/branches/main', '/actions/runs']);
   noMerge(calls);
+});
+test('production workflow tracks merged SHA independently of live health', async () => {
+  const sha = 'b'.repeat(40);
+  const calls = setup({
+    '/actions/runs': () => Response.json({ workflow_runs: [
+      { path: '.github/workflows/deploy-vps-production.yml', head_sha: SHA, status: 'completed', conclusion: 'success', created_at: '2026-10-16T14:00:00Z' },
+      { path: '.github/workflows/deploy-vps-production.yml', head_sha: sha, status: 'in_progress', created_at: '2026-10-16T13:00:00Z' }
+    ] })
+  });
+  const data = await run('deploy-status', { deploySha: sha });
+  assert.equal(data.deployments.main.state, 'success');
+  assert.equal(data.deployments.main.workflow.trackedRun.state, 'pending');
+  assert.equal(data.deployments.main.workflow.trackedRun.sha, sha);
+  assert.equal(data.deployments.main.history.length, 2);
+  assert.ok(calls.every(call => call.method === 'GET'));
 });
 test('old preview workflow runs are not presented as current deployment', async () => {
   setup({

@@ -25,6 +25,7 @@
     .branch { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; margin: 8px 0 26px; }
     .branch span { color: #676773; margin: 0 8px; }
     .flow { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; margin: 0 0 24px; gap: 8px; }
+    [data-id="imenu"] .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .step { min-width: 0; position: relative; }
     .step:not(:last-child)::after { content: ""; position: absolute; height: 1px; background: #35353e; left: 34px; right: 0; top: 13px; }
     .number { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid #41414b; border-radius: 50%; font-size: 11px; color: var(--muted); margin-bottom: 9px; }
@@ -63,7 +64,7 @@
     .deploy-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .deploy-row strong { display: block; font-size: 13px; font-weight: 600; }
     .deploy-row small { display: block; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
-    .deploy-links { font-size: 11px; }
+    .deploy-links { font-size: 11px; display: flex; flex-wrap: wrap; gap: 0 10px; }
     .deploy-environment + .deploy-environment { border-top: 1px solid var(--line); padding-top: 10px; }
     .deploy-history { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
     .deploy-history summary { cursor: pointer; }
@@ -278,13 +279,46 @@
       summary.querySelector(".preview-summary-history ol").replaceChildren();
       summary.querySelector(".preview-summary-updated").textContent = "Could not load deployment data. Try Refresh.";
     }
+    function updateDeploymentStep(project) {
+      const step = project.card.querySelector(".deployment-step");
+      if (!step) return;
+      let state = "waiting", note = "After merge", run = null;
+      if (project.phase === "merged") {
+        const workflow = project.productionWorkflow;
+        const sha = project.sha;
+        run = sha && workflow?.trackedSha === sha ? workflow.trackedRun : null;
+        if (!run && sha && workflow?.sha === sha && workflow.url) {
+          run = { state: workflow.state, url: workflow.url };
+        }
+        const status = run?.state;
+        if (status === "success") { state = "done"; note = "Workflow passed"; }
+        else if (["failure", "cancelled", "skipped"].includes(status)) {
+          state = "error"; note = deploymentLabel(status);
+        } else if (status === "pending") { state = "active"; note = "Deploying"; }
+        else if (workflow && workflow.sha && workflow.sha !== sha) { note = "Run not found"; }
+        else { state = "active"; note = workflow && workflow.state !== "unknown" ? "Awaiting run" : "Checking run"; }
+      } else if (project.phase === "synced") note = "No new merge";
+      step.dataset.state = state;
+      step.querySelector(".number").textContent = state === "done" ? "✓" : state === "error" ? "!" : "4";
+      step.querySelector("small").textContent = note;
+      if (state === "active") step.setAttribute("aria-current", "step"); else step.removeAttribute("aria-current");
+      const links = project.card.querySelector(".links");
+      links.querySelector("[data-deployment-run]")?.remove();
+      if (run?.url) {
+        setLink(links, run.url, "Production deployment run");
+        if (links.lastElementChild?.textContent === "Production deployment run") links.lastElementChild.dataset.deploymentRun = "";
+      }
+    }
     async function loadDeployments(project) {
       if (project.deploymentsLoading) return;
       project.deploymentsLoading = true;
       const refreshButton = document.querySelector("#imenu-preview-refresh");
       refreshButton.disabled = true;
       try {
-        const data = await request(project, "deploy-status");
+        const deploySha = project.phase === "merged" && /^[a-f0-9]{40}$/.test(project.sha || "") ? project.sha : null;
+        const data = await request(project, "deploy-status", deploySha ? { deploySha } : {});
+        project.productionWorkflow = data.deployments?.main?.workflow || null;
+        updateDeploymentStep(project);
         for (const branch of ["main", "preview"]) {
           const environment = project.card.querySelector('[data-branch="' + branch + '"]');
           const deployment = data.deployments?.[branch] || {};
@@ -297,17 +331,17 @@
             : deployment.state === "failure" ? "error"
             : deployment.state === "pending" ? "active" : "neutral";
           const sha = /^[a-f0-9]{40}$/.test(deployment.sha || "") ? deployment.sha.slice(0, 7) : null;
-          environment.querySelector("small").textContent = branch === "main" ? "VPS production · live health check" :
+          environment.querySelector("small").textContent = branch === "main" ? "VPS production · live health check" + (sha ? " · main HEAD " + sha : "") :
             "VPS preview · " + (sha ? sha : "commit unavailable");
           const links = environment.querySelector(".deploy-links");
           links.replaceChildren();
-          if (branch === "main") deploymentLink(links, deployment.url, "Open site");
-          else deploymentLink(links, deployment.url, "Deployment run");
+          if (branch === "main") {
+            deploymentLink(links, deployment.url, "Open site");
+            deploymentLink(links, deployment.workflow?.url, "Deployment run");
+          } else deploymentLink(links, deployment.url, "Deployment run");
           const history = environment.querySelector(".deploy-history");
           history.replaceChildren();
-          if (branch === "main") {
-            history.textContent = "Production deployment history unavailable.";
-          } else {
+          {
             const runs = Array.isArray(deployment.history) ? deployment.history.slice(0, 3) : [];
             if (!runs.length) {
               history.textContent = "No recent deployment runs available.";
@@ -340,6 +374,8 @@
         }
         updatePreviewSummary(data.deployments);
       } catch {
+        project.productionWorkflow = null;
+        updateDeploymentStep(project);
         resetPreviewSummary();
         for (const environment of project.card.querySelectorAll(".deploy-environment")) {
           environment.querySelector(".deploy-state").textContent = "Unavailable";
@@ -394,12 +430,13 @@
         states[step] = "error"; notes[step] = step === 0 ? "Stopped" : "Not merged";
         states[2] = "error"; notes[2] = "Not merged";
       }
-      card.querySelectorAll(".step").forEach((step, i) => {
+      card.querySelectorAll(".step:not(.deployment-step)").forEach((step, i) => {
         step.dataset.state = states[i];
         step.querySelector(".number").textContent = states[i] === "done" ? "✓" : states[i] === "error" ? "!" : String(i + 1);
         step.querySelector("small").textContent = notes[i];
         if (states[i] === "active") step.setAttribute("aria-current", "step"); else step.removeAttribute("aria-current");
       });
+      updateDeploymentStep(project);
     }
     function metadata(project, data) {
       if (data.pr) project.pr = data.pr;
@@ -451,6 +488,7 @@
       project.sha = data.sha; project.hasChanges = false;
       saveResult(project, { phase: "merged", pr: project.pr, prUrl: project.prUrl, sha: project.sha });
       showMerged(project);
+      if (project.id === "imenu") void loadDeployments(project);
       await loadCommits(project, true);
     }
     const delay = (ms, signal) => new Promise(resolve => {
@@ -550,7 +588,7 @@
           '<div class="deploy-history"></div></div>').join("") + '</section>' : "";
       card.innerHTML = `<div class="project-header"><h2 id="${id}-title">${name}</h2><span class="badge">Loading</span></div>
         <p class="branch">preview <span>→</span> main</p>
-        <ol class="flow" aria-label="Merge progress">${["Validate", "Merge", "Result"].map((label, i) => `<li class="step"><span class="number" aria-hidden="true">${i + 1}</span><strong>${label}</strong><small></small></li>`).join("")}</ol>
+        <ol class="flow" aria-label="Merge progress">${(id === "imenu" ? ["Validate", "Merge", "Result", "Deploy"] : ["Validate", "Merge", "Result"]).map((label, i) => `<li class="step${i === 3 ? " deployment-step" : ""}"><span class="number" aria-hidden="true">${i + 1}</span><strong>${label}</strong><small></small></li>`).join("")}</ol>
         <div class="outcome" role="status" aria-live="polite" aria-atomic="true"><h3></h3><p></p></div>
         <div class="links"></div>
         ${deploymentsHtml}
@@ -604,6 +642,9 @@
         const engravida = createProject("engravida", "Engravida", "metrix0/EngravidaHub");
         document.querySelector("#imenu-preview-refresh").addEventListener("click", () => loadDeployments(imenu));
         await Promise.all([initialize(imenu), initialize(engravida), loadDeployments(imenu)]);
+        setInterval(() => {
+          if (imenu.phase === "merged" && imenu.card.querySelector(".deployment-step")?.dataset.state === "active") void loadDeployments(imenu);
+        }, 5000);
         setInterval(() => loadDeployments(imenu), 60000);
       } catch (error) { alert(error?.message || String(error)); }
     })();

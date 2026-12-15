@@ -16,11 +16,7 @@ body{padding:8px;overflow-x:hidden}
 .refresh-button{position:absolute;bottom:7px;right:7px;display:grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:6px;background:transparent;color:#aa98a6;cursor:pointer}
 .refresh-button:hover{background:#faf2f7;color:#8e6587}
 .refresh-button:focus-visible{outline:2px solid #9c6d95;outline-offset:1px}
-.refresh-button:disabled{opacity:.65;cursor:default}
 .refresh-button svg{width:13px;height:13px}
-.refresh-button.is-loading svg{animation:refresh-spin 1s linear infinite}
-@keyframes refresh-spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.refresh-button.is-loading svg{animation:none}}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:25px;align-items:center}
 .countdown{border-right:1px solid #eee7ed;padding-right:22px;min-width:0}
 .label{font-size:12px;color:#9a8997;line-height:1.3}
@@ -71,9 +67,9 @@ h1{font-size:12px;font-weight:570;margin:0 0 7px;color:#8c7d88}
 </head>
 <body>
 <main class="card" aria-label="Rinoplastia e investimentos">
-  <button type="button" class="refresh-button" id="refresh-button" title="Atualizar investimentos no Pluggy" aria-label="Atualizar investimentos no Pluggy" hidden>
+  <a class="refresh-button" id="refresh-button" href="https://passport.pluggy.ai/en/connections" target="_blank" rel="noopener noreferrer" title="Atualizar investimentos no Pluggy" aria-label="Atualizar investimentos no Pluggy (abre em nova aba)" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.36-6.36L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.36 6.36L3 16"/><path d="M3 21v-5h5"/></svg>
-  </button>
+  </a>
   <div class="layout">
     <section class="countdown" aria-label="Contagem regressiva">
       <h1>Dias até a rinoplastia</h1>
@@ -214,90 +210,6 @@ h1{font-size:12px;font-weight:570;margin:0 0 7px;color:#8c7d88}
       if(transactionView)showTransactions(data);else update(data);
     }catch(error){message(error.message||"Sem conexão no momento.",true)}
   }
-  var refreshing=false;
-  var pluggyScriptPromise=null;
-  function finishRefresh(){
-    refreshing=false;
-    var button=el("refresh-button");
-    button.disabled=false;
-    button.classList.remove("is-loading");
-  }
-  function loadPluggyConnect(){
-    if(window.PluggyConnect)return Promise.resolve();
-    if(!pluggyScriptPromise){
-      pluggyScriptPromise=new Promise(function(resolve,reject){
-        var script=document.createElement("script");
-        script.src="https://cdn.pluggy.ai/pluggy-connect/v2.3.1/pluggy-connect.js";
-        script.onload=function(){window.PluggyConnect?resolve():reject(new Error("Pluggy Connect indisponível."))};
-        script.onerror=function(){reject(new Error("Não foi possível carregar o Pluggy Connect."))};
-        document.head.appendChild(script);
-      }).catch(function(error){pluggyScriptPromise=null;throw error});
-    }
-    return pluggyScriptPromise;
-  }
-  async function waitForInvestmentSync(){
-    message("Sincronizando com o banco...");
-    for(var attempt=0;attempt<24;attempt++){
-      if(attempt>0)await new Promise(function(resolve){setTimeout(resolve,5000)});
-      var response=await fetch(api+"?syncStatus=1",{method:"GET",headers:{"Authorization":"Bearer "+access},cache:"no-store",signal:AbortSignal.timeout(25000)});
-      var status=await response.json().catch(function(){return {}});
-      if(!response.ok)throw new Error(status.message||"Erro ao verificar sincronização.");
-      if(status.syncState!=="pending"){await load();return}
-    }
-    message("O banco ainda está sincronizando. Os dados serão atualizados na próxima consulta.");
-  }
-  async function openPluggyConnect(result){
-    await loadPluggyConnect();
-    var done=false;
-    function closeWithMessage(text,isError){
-      if(done)return;
-      done=true;
-      message(text,isError);
-      finishRefresh();
-    }
-    var widget=new window.PluggyConnect({
-      connectToken:result.connectToken,
-      updateItem:result.itemId,
-      theme:"light",
-      onSuccess:async function(){
-        if(done)return;
-        done=true;
-        try{await waitForInvestmentSync()}
-        catch(error){message(error.message||"Não foi possível verificar a sincronização.",true)}
-        finally{finishRefresh()}
-      },
-      onError:function(){
-        closeWithMessage("Não foi possível concluir a sincronização. Confira a conexão no Meu Pluggy.",true);
-      },
-      onClose:function(){
-        closeWithMessage("Atualização cancelada.",false);
-      }
-    });
-    widget.init();
-  }
-  async function refreshPluggy(){
-    if(!access||refreshing)return;
-    refreshing=true;
-    var button=el("refresh-button");
-    button.disabled=true;
-    button.classList.add("is-loading");
-    message("Solicitando atualização ao banco...");
-    var widgetOpened=false;
-    try{
-      var response=await fetch(api,{method:"POST",headers:{"Authorization":"Bearer "+access},cache:"no-store"});
-      var result=await response.json().catch(function(){return {}});
-      if(!response.ok)throw new Error(result.message||"Não foi possível iniciar a atualização.");
-      if(result.refreshState==="connect_required"){
-        message("Confirme a atualização na janela do Pluggy...");
-        await openPluggyConnect(result);
-        widgetOpened=true;
-        return;
-      }
-      await waitForInvestmentSync();
-    }catch(error){message(error.message||"Não foi possível atualizar os investimentos.",true)}
-    finally{if(!widgetOpened)finishRefresh()}
-  }
-  el("refresh-button").addEventListener("click",refreshPluggy);
   el("login-form").addEventListener("submit",function(e){
     e.preventDefault();access=el("access").value.trim();
     try{sessionStorage.setItem(keyName,access)}catch(_){}
@@ -309,7 +221,7 @@ h1{font-size:12px;font-weight:570;margin:0 0 7px;color:#8c7d88}
   if(access){el("login-form").hidden=true;el("refresh-button").hidden=transactionView;load()}
   renderClock();
   setInterval(renderClock,60000);
-  if(!transactionView)setInterval(function(){if(access&&!refreshing)load()},30*60*1000);
+  if(!transactionView)setInterval(function(){if(access)load()},30*60*1000);
 })();
 </script>
 </body>

@@ -66,7 +66,13 @@ async function submit(params) {
   const channel = PUBLIC_CHANNEL;
   const nonceKey = 'nonce/' + channel + '/' + digest(nonce);
   const prior = await blobs.get(nonceKey, { type: 'json' });
-  if (prior?.id) return json(200, { ok: true, id: prior.id, duplicate: true });
+  if (prior?.id) {
+    // A reservation can survive a crash before the event write. Repair on retry.
+    if (prior.report) await blobs.setJSON('event/' + channel + '/' + prior.id, prior.report, { onlyIfNew: true });
+    const existing = await blobs.get('event/' + channel + '/' + prior.id, { type: 'json' });
+    if (!existing?.id) return json(503, { ok: false, error: 'Report reservation exists but event is not verified; retry the same nonce.' });
+    return json(200, { ok: true, id: prior.id, duplicate: true });
+  }
 
   const now = new Date();
   const id = now.toISOString().replace(/[:.]/g, '-') + '-' + randomBytes(8).toString('hex');
@@ -76,9 +82,16 @@ async function submit(params) {
     sourceId: text(params.sourceId, 100),
     reportedAt: now.toISOString()
   };
-  await blobs.setJSON('event/' + channel + '/' + id, report, { onlyIfNew: true });
-  await blobs.setJSON(nonceKey, { id }, { onlyIfNew: true });
-  return json(201, { ok: true, id, stored: true, kind, status });
+  // Reserve the nonce first, using a conditional write. Concurrent retries
+  // must publish the same winning report rather than separate events.
+  await blobs.setJSON(nonceKey, { id, report }, { onlyIfNew: true });
+  const winner = await blobs.get(nonceKey, { type: 'json' });
+  if (!winner?.id) return json(503, { ok: false, error: 'Report reservation not verified; retry the same nonce.' });
+  const eventKey = 'event/' + channel + '/' + winner.id;
+  if (winner.report) await blobs.setJSON(eventKey, winner.report, { onlyIfNew: true });
+  const saved = await blobs.get(eventKey, { type: 'json' });
+  if (saved?.id !== winner.id) return json(503, { ok: false, error: 'Report event not verified; retry the same nonce.' });
+  return json(winner.id === id ? 201 : 200, { ok: true, id: winner.id, stored: true, duplicate: winner.id !== id, kind: saved.kind, status: saved.status });
 }
 async function feed(blobs, prefix) {
   const listing = await blobs.list({ prefix });

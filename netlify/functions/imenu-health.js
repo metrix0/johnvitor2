@@ -99,7 +99,7 @@ exports.handler = async function() {
       });
     }
 
-    if (previousState === 'degraded') {
+    if (previousState === 'degraded' || previousState === 'unhealthy') {
       await sendAlarm();
       await saveState('unhealthy');
       return json(502, {
@@ -107,17 +107,6 @@ exports.handler = async function() {
         state: 'unhealthy',
         previousState,
         notified: true,
-        error: result.details
-      });
-    }
-
-    if (previousState === 'unhealthy') {
-      await saveState('unhealthy');
-      return json(502, {
-        ok: false,
-        state: 'unhealthy',
-        previousState,
-        notified: false,
         error: result.details
       });
     }

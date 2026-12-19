@@ -51,6 +51,87 @@ test('status only compares branches: no PR creation or validation', async () => 
   assert.equal(data.status, 200);
   assert.deepEqual(calls.map(call => call.path), ['/compare/main...preview']);
 });
+
+function reconciledComparison() {
+  const main = 'b'.repeat(40);
+  const reconciliation = 'Reconcile remote preview snapshot with accepted local commits';
+  const commit = (sha, message, ...parents) => ({
+    sha, commit: { message }, parents: parents.map(sha => ({ sha }))
+  });
+  const old = [];
+  for (let i = 1; i <= 38; i++) {
+    const sha = i.toString(16).padStart(40, '0');
+    const parent = old.at(-1)?.sha || main;
+    old.push([21, 38].includes(i)
+      ? commit(sha, reconciliation, parent, main)
+      : commit(sha, 'Already delivered ' + i, parent));
+  }
+  const snapshot = old.at(-1).sha;
+  const pendingTitles = [
+    'Reconcile verified preview resets during publication',
+    'Remove repeat suppression from critical monitoring alarms',
+    'Resolve order notification recipients using verified WhatsApp contacts',
+    'Clarify complement group deletion scope'
+  ];
+  const pending = [];
+  for (const [i, title] of pendingTitles.entries()) {
+    pending.push(commit((i + 39).toString(16).padStart(40, '0'), title, pending.at(-1)?.sha || snapshot));
+  }
+  const reconciled = commit(SHA, reconciliation, pending.at(-1).sha, main);
+  return {
+    pendingTitles,
+    data: {
+      ...comparison,
+      ahead_by: 43,
+      base_commit: { sha: main, commit: { message: `Preview (#517)\n\n[merge-snapshot:${snapshot}]` } },
+      commits: [...old, ...pending, reconciled]
+    }
+  };
+}
+
+test('reconnected squash history reports only four pending changes out of 43 commits', async () => {
+  const { data, pendingTitles } = reconciledComparison();
+  const calls = setup({ '/compare/main...preview': () => Response.json(data) });
+  assert.deepEqual((await run('status')).commits, pendingTitles);
+  assert.deepEqual(calls.map(call => call.path), ['/compare/main...preview']);
+});
+
+test('validation and squash message use the pending task titles without modifying the snapshot', async () => {
+  const { data, pendingTitles } = reconciledComparison();
+  const calls = setup({
+    [`/compare/main...${SHA}`]: () => Response.json(data),
+    '/pulls/12': () => Response.json(SNAPSHOT_PR)
+  });
+  assert.deepEqual((await run('validate', { pr: 12 })).commits, pendingTitles);
+  const merged = await run('merge', { pr: 12, headSha: SHA });
+  assert.deepEqual(merged.commits, pendingTitles);
+  const put = calls.find(call => call.method === 'PUT');
+  assert.equal(put.body.sha, SHA);
+  assert.equal(put.body.commit_message, pendingTitles.map(title => '* ' + title).join('\n') + `\n\n[merge-snapshot:${SHA}]`);
+});
+
+test('a reset preview with fresh commits still reports its changes', async () => {
+  const { data } = reconciledComparison();
+  setup({ '/compare/main...preview': () => Response.json({ ...data, ...comparison }) });
+  assert.deepEqual((await run('status')).commits, ['Fix menu']);
+});
+
+test('a truncated comparison uses the last delivered snapshot to find new work', async () => {
+  const { data, pendingTitles } = reconciledComparison();
+  const snapshot = data.commits[37].sha;
+  const main = data.base_commit.sha;
+  setup({
+    '/compare/main...preview': () => Response.json({
+      ...data, total_commits: 300, commits: data.commits.slice(0, 20),
+      merge_base_commit: { sha: main }
+    }),
+    [`/compare/${snapshot}...preview`]: () => Response.json({
+      status: 'ahead', commits: [data.base_commit, ...data.commits.slice(38)]
+    })
+  });
+  assert.deepEqual((await run('status')).commits, pendingTitles);
+});
+
 test('VPS statuses use production health and last five preview workflow runs', async () => {
   const calls = setup({
     '/branches/preview': () => Response.json({ commit: { sha: SHA } }),

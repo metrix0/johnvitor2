@@ -73,6 +73,43 @@ function trustedMergePr(pr, repo) {
       (ref.startsWith(SNAPSHOT_PREFIX) && ref.slice(SNAPSHOT_PREFIX.length) === pr?.head?.sha));
 }
 
+async function pendingCommitTitles(repo, comparison, ref) {
+  let commits = Array.isArray(comparison.commits) ? comparison.commits : [];
+  const lastSnapshot = comparison.base_commit?.commit?.message
+    ?.match(/(?:^|\n)\[merge-snapshot:([a-f0-9]{40})\]\s*$/)?.[1];
+  let mergedHead = lastSnapshot;
+
+  // A long reconnected history can exceed GitHub's compare commit limit.
+  // Compare directly from the previous snapshot when that history is cut off.
+  if (lastSnapshot && comparison.total_commits > commits.length) {
+    const recent = await github(repo, `/compare/${lastSnapshot}...${ref}`);
+    if (recent.status === "ahead" || recent.status === "identical") {
+      commits = Array.isArray(recent.commits) ? recent.commits : [];
+      mergedHead = comparison.merge_base_commit?.sha;
+    }
+  }
+
+  const bySha = new Map(commits.map(commit => [commit.sha, commit]));
+  const alreadyMerged = new Set();
+  const ancestors = mergedHead ? [mergedHead] : [];
+
+  // Squash merges replace commit IDs. A later preview reconciliation can
+  // reconnect the original history, which the squash already delivered.
+  while (ancestors.length) {
+    const sha = ancestors.pop();
+    if (alreadyMerged.has(sha)) continue;
+    alreadyMerged.add(sha);
+    for (const parent of bySha.get(sha)?.parents || []) ancestors.push(parent.sha);
+  }
+
+  return commits.flatMap(commit => {
+    const title = String(commit?.commit?.message || "").split("\n")[0].trim();
+    const reconciliation = commit.parents?.length > 1 &&
+      title === "Reconcile remote preview snapshot with accepted local commits";
+    return title && !alreadyMerged.has(commit.sha) && !reconciliation ? [title] : [];
+  });
+}
+
 // Delete the exact snapshot branch only after a GitHub-confirmed merge.
 // Failures are reported separately and retried by the result endpoint.
 async function cleanupMergedSnapshot(repo, pr) {
@@ -541,11 +578,7 @@ exports.handler = async function(event) {
     const comparisonRef = activePr?.head?.sha || snapshotSha || "preview";
     const comparison = await github(repo, `/compare/main...${comparisonRef}`);
     const changedFiles = Array.isArray(comparison.files) ? comparison.files.length : null;
-    const commits = Array.isArray(comparison.commits)
-      ? comparison.commits.map(commit =>
-          String(commit?.commit?.message || "").split("\n")[0].trim()
-        ).filter(Boolean)
-      : [];
+    const commits = await pendingCommitTitles(repo, comparison, comparisonRef);
     const synced = (comparison.ahead_by || 0) === 0 || changedFiles === 0;
 
     if (synced) {

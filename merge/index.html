@@ -65,7 +65,6 @@
     .deploy-row strong { display: block; font-size: 13px; font-weight: 600; }
     .deploy-row small { display: block; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
     .deploy-links { font-size: 11px; display: flex; flex-wrap: wrap; gap: 0 10px; }
-    .deploy-environment + .deploy-environment { border-top: 1px solid var(--line); padding-top: 10px; }
     .deploy-history { margin: 8px 0 0; color: var(--muted); font-size: 11px; }
     .deploy-history summary { cursor: pointer; }
     .deploy-history ol { margin: 6px 0 0; padding-left: 18px; }
@@ -319,26 +318,20 @@
         const data = await request(project, "deploy-status", deploySha ? { deploySha } : {});
         project.productionWorkflow = data.deployments?.main?.workflow || null;
         updateDeploymentStep(project);
-        for (const branch of ["main", "preview"]) {
-          const environment = project.card.querySelector('[data-branch="' + branch + '"]');
-          const deployment = data.deployments?.[branch] || {};
+        {
+          const environment = project.card.querySelector('[data-branch="main"]');
+          const deployment = data.deployments?.main || {};
           const state = environment.querySelector(".deploy-state");
-          state.textContent = branch === "main" ?
-            ({ success: "Healthy", failure: "Unhealthy", unknown: "Unavailable" }[deployment.state] || "Unavailable") :
-            (deployment.state === "success" ? "Deployed" :
-              deployment.state === "pending" ? "Deploying" : deploymentLabel(deployment.state));
+          state.textContent = ({ success: "Healthy", failure: "Unhealthy", unknown: "Unavailable" }[deployment.state] || "Unavailable");
           state.dataset.tone = deployment.state === "success" ? "success"
             : deployment.state === "failure" ? "error"
             : deployment.state === "pending" ? "active" : "neutral";
           const sha = /^[a-f0-9]{40}$/.test(deployment.sha || "") ? deployment.sha.slice(0, 7) : null;
-          environment.querySelector("small").textContent = branch === "main" ? "VPS production · live health check" + (sha ? " · main HEAD " + sha : "") :
-            "VPS preview · " + (sha ? sha : "commit unavailable");
+          environment.querySelector("small").textContent = "VPS production · live health check" + (sha ? " · main HEAD " + sha : "");
           const links = environment.querySelector(".deploy-links");
           links.replaceChildren();
-          if (branch === "main") {
-            deploymentLink(links, deployment.url, "Open site");
-            deploymentLink(links, deployment.workflow?.url, "Deployment run");
-          } else deploymentLink(links, deployment.url, "Deployment run");
+          deploymentLink(links, deployment.url, "Open site");
+          deploymentLink(links, deployment.workflow?.url, "Deployment run");
           const history = environment.querySelector(".deploy-history");
           history.replaceChildren();
           {
@@ -581,11 +574,10 @@
       card.className = "project"; card.dataset.id = id; card.setAttribute("aria-labelledby", `${id}-title`);
       const deploymentsHtml = id === "imenu" ? '<section class="deployments" aria-label="iMenu VPS deployment status">' +
         '<h3>VPS deployments</h3>' +
-        ["main", "preview"].map(branch => '<div class="deploy-environment" data-branch="' + branch + '">' +
-          '<div class="deploy-row"><div><strong>' + (branch === "main" ? "Production · main" : "Preview · preview") +
-          '</strong><small>Checking deployment…</small><div class="deploy-links"></div></div>' +
+        '<div class="deploy-environment" data-branch="main">' +
+          '<div class="deploy-row"><div><strong>Production · main</strong><small>Checking deployment…</small><div class="deploy-links"></div></div>' +
           '<span class="deploy-state" data-tone="active">Checking</span></div>' +
-          '<div class="deploy-history"></div></div>').join("") + '</section>' : "";
+          '<div class="deploy-history"></div></div></section>' : "";
       card.innerHTML = `<div class="project-header"><h2 id="${id}-title">${name}</h2><span class="badge">Loading</span></div>
         <p class="branch">preview <span>→</span> main</p>
         <ol class="flow" aria-label="Merge progress">${(id === "imenu" ? ["Validate", "Merge", "Result", "Deploy"] : ["Validate", "Merge", "Result"]).map((label, i) => `<li class="step${i === 3 ? " deployment-step" : ""}"><span class="number" aria-hidden="true">${i + 1}</span><strong>${label}</strong><small></small></li>`).join("")}</ol>

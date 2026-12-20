@@ -69,13 +69,12 @@ test('loading the page only reads status and keeps commit titles as text', async
   if (process.env.MERGE_SCREENSHOTS) await page.screenshot({ path: `${process.env.MERGE_SCREENSHOTS}/ready.png`, fullPage: true });
   await context.close();
 });
-test('iMenu displays both deployment statuses without affecting Engravida', async () => {
+test('iMenu card displays only production, with preview deployments in the dedicated panel', async () => {
   const { context, page, card, errors } = await setup(defaultMock);
-  await expect(card.locator('.deploy-row')).toHaveCount(2);
+  await expect(card.locator('.deploy-row')).toHaveCount(1);
   await expect(card.locator('[data-branch="main"] .deploy-state')).toHaveText('Healthy');
-  await expect(card.locator('[data-branch="preview"] .deploy-state')).toHaveText('Deploying');
+  await expect(card.locator('[data-branch="preview"]')).toHaveCount(0);
   await expect(card.locator('[data-branch="main"] .deploy-links a').first()).toHaveAttribute('href', 'https://www.imenuapp.com.br/');
-  await expect(card.locator('[data-branch="preview"] .deploy-history li')).toHaveCount(3);
   await expect(card.locator('[data-branch="main"] .deploy-history li')).toHaveCount(1);
   await expect(card.locator('.step')).toHaveCount(4);
   await expect(page.locator('[data-id="engravida"] .step')).toHaveCount(3);

@@ -408,11 +408,11 @@ export function page(cv, en) {
                 {projects.length>0 && <article class="portfolio-projects" data-reveal>
                   <ul>{projects.map(project=><li>
                     {project.emoji && project.emoji+" "}<strong>{project.name}</strong> — {project.description}
-                    {(project.url||project.source_url) && <>{" "}
+                    {(project.url||project.source_url) && <span>{" "}
                       {project.url && <a href={project.url} target="_blank" rel="noopener noreferrer">{project.url_label||t("View project","Ver projeto")}</a>}
                       {project.url&&project.source_url&&" · "}
                       {project.source_url&&<a href={project.source_url} target="_blank" rel="noopener noreferrer">{project.source_url_label||t("Source","Código-fonte")}</a>}
-                    </>}
+                    </span>}
                   </li>)}</ul>
                 </article>}
               </div>

@@ -1,22 +1,23 @@
-// Only this allowlist crosses the boundary from the owner's Knowledge to the public CV.
-// Keep all other fields (especially identity, recruiting contacts and preferences) private.
+// Shared with carreer-system/lib/website-knowledge.mjs. Never export the raw owner RPC payload.
 const strings = (xs) =>
   Array.isArray(xs) ? xs.filter((x) => typeof x === "string") : [];
 const rows = (xs) =>
-  Array.isArray(xs) ? xs.filter((x) => x && typeof x === "object") : [];
-function text(input, max = 500) {
-  if (typeof input !== "string") return "";
-  const clean = input
+  Array.isArray(xs)
+    ? xs.filter((x) => x && typeof x === "object" && !Array.isArray(x))
+    : [];
+function text(value, max = 500, markdown = false) {
+  if (typeof value !== "string") return "";
+  let s = value
     .replace(/!?\[([^\]]*)\]\([^)]+\)/g, "$1")
-    .replace(/\*\*|__|\x60/g, "")
+    .replace(/__|\x60/g, "")
     .replace(/\s+/g, " ")
     .trim();
-  return clean.length <= max &&
-    !/[<>@]|https?:|\b(?:password|secret|token)\b|\d{8}/i.test(clean)
-    ? clean
+  if (!markdown) s = s.replaceAll("**", "");
+  return s.length <= max &&
+    !/[<>@]|https?:|\b(?:password|secret|token)\b|\d{8}/i.test(s)
+    ? s
     : "";
 }
-// Same translation invalidation as carreer-system/app/cv/knowledge.ts.
 export function fingerprint(value) {
   const s = JSON.stringify(value) ?? "null";
   let h = 2166136261;
@@ -24,195 +25,218 @@ export function fingerprint(value) {
     h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return (h >>> 0).toString(16);
 }
-const localizations = (source, locale) => {
-  const usage = source.cv_usage ?? {};
-  const prefs = usage[locale] ?? {};
+const employers = [
+  ["imenu", /^imenu$/i],
+  ["engravida", /^(?:Clínicas )?Engravida$/i],
+  ["auin", /^UNESP Innovation Agency \(AUIN\)$/i],
+  ["medialaunch", /^MediaLaunch$/i],
+];
+const schools = [/UNESP/i, /ETEC/i];
+const categories = [
+  "frontend",
+  "backend",
+  "databases",
+  "tools_and_infrastructure",
+  "integrations",
+  "ai_and_llms",
+  "programming_languages",
+];
+export function publicProfile(source, locale, used = new Set()) {
+  const usage = source.cv_usage ?? {},
+    prefs = usage[locale] ?? {};
   const hidden = new Set(strings(prefs.hidden));
-  const visible = (path) => !hidden.has(path);
-  function local(path, value, neutral = false) {
-    if (!visible(path)) return undefined;
-    const translated = usage.translations?.[locale]?.[path];
-    if (translated?.hash === fingerprint(value)) return translated.value;
-    return locale === "en" || neutral ? value : undefined;
+  const cv = {
+    proof: "",
+    intro: "",
+    role: "",
+    name: "",
+    github: "",
+    linkedin: "",
+    languages: "",
+    skills: [],
+    jobs: [],
+    education: [],
+  };
+  function local(path, value) {
+    if (hidden.has(path)) return;
+    const entry = usage.translations?.[locale]?.[path];
+    return entry?.hash === fingerprint(value) ? entry.value : value;
   }
-  function find(section, field, pattern) {
-    const list = Array.isArray(source[section]) ? source[section] : [];
-    const index = list.findIndex((r) => pattern.test(r?.[field]));
-    const row = list[index];
-    if (!row) return {};
-    const ref = row.cv_id || section + ":" + index;
-    const order = prefs.row_order?.[section];
-    if (Array.isArray(order) && !order.includes(ref)) return { hidden: true };
-    const read = (key, neutral = false) =>
-      local(section + "." + ref + "." + key, row[key], neutral);
-    return { read, row, path: section + "." + index };
+  function read(path, raw, max, mark = path) {
+    const value = text(local(path, raw), max);
+    if (value) used.add(mark);
+    return value;
   }
-  return { local, find, visible, prefs };
-};
-
-export function publicProfile(source, locale, base, used = new Set()) {
-  const en = locale === "en";
-  const cv = structuredClone(base);
-  // Tags describe the next refresh, including source text with reviewed short edits.
-  const { local, find, visible, prefs } = localizations(source, locale);
-  const role = text(
-    local("background.headline", source.background?.headline),
+  cv.availability =
+    locale === "pt"
+      ? "Busco vaga em tempo integral"
+      : "Open to full-time roles";
+  const display = read("candidate", source.candidate, 75);
+  if (display) cv.name = display;
+  for (const [key, pattern] of [
+    ["github", /^https:\/\/(?:www\.)?github\.com\/[\w-]+\/?$/],
+    ["linkedin", /^https:\/\/(?:www\.)?linkedin\.com\/in\/[\w-]+\/?$/],
+  ]) {
+    const path = "contact." + key;
+    const link = local(path, source.contact?.[key]);
+    if (typeof link === "string" && pattern.test(link)) {
+      cv[key] = link;
+      used.add(path);
+    } else if (hidden.has(path)) cv[key] = "";
+  }
+  const headline = read(
+    "background.headline",
+    source.background?.headline,
     120,
-  )
-    .split("|")[0]
-    .trim();
-  if (role) used.add("background.headline");
-  cv.role = visible("background.headline")
-    ? role || cv.role
-    : en
-      ? "Software Developer"
-      : "Desenvolvedor de software";
-  const summary = text(local("background.en", source.background?.en));
-  if (summary) used.add("background.en");
-  // Use the shorter first-person edit only while the matching source wording is unchanged.
-  if (!visible("background.en")) cv.intro = "";
-  else if (summary && fingerprint(summary) !== (en ? "20beb326" : "82a70217"))
-    cv.intro = summary;
-  if (!visible("languages.english")) cv.languages = "";
-  else {
-    const english = text(
-      local("languages.english", source.languages?.english),
-      55,
-    );
-    if (english) used.add("languages.english");
-    if (english)
-      cv.languages = english.replace(
-        /^Fluent English \(self-reported\)$/,
-        "Fluent in English",
-      );
+  );
+  if (headline) cv.role = headline;
+  if (hidden.has("background.headline"))
+    cv.role =
+      locale === "pt" ? "Desenvolvedor de software" : "Software Developer";
+  // Preserve paragraph breaks and emphasis without injecting source HTML.
+  const raw = local("background.en", source.background?.en);
+  const lines =
+    typeof raw === "string"
+      ? raw
+          .split(/\r?\n/)
+          .map((s) => text(s, 600, true))
+          .filter(Boolean)
+      : [];
+  if (lines.length) {
+    used.add("background.en");
+    cv.proof = lines.slice(0, 2).join("\n");
+    cv.intro = lines.slice(2).join(" ");
+  } else if (hidden.has("background.en")) {
+    cv.proof = "";
+    cv.intro = "";
   }
-  const country =
-    visible("location.country") && text(source.location?.country, 48);
-  if (country && en) used.add("location.country");
-  if (country && en) cv.country = country;
-  if (!visible("location.country")) cv.country = "";
-  const imenu = find("projects", "name", /^imenu$/i);
-  if (imenu.read) {
-    const stack = strings(imenu.read("stack", true))
-      .slice(0, 9)
-      .map((x) => text(x, 45))
-      .filter(Boolean);
-    if (stack.length) {
-      used.add(imenu.path + ".name");
-      used.add(imenu.path + ".stack");
-    }
-    cv.productStack = stack.map((s) =>
-      !en && s === "Payment APIs" ? "APIs de pagamento" : s,
+  for (const key of ["city", "state", "country"]) {
+    const path = "location." + key;
+    const value = read(path, source.location?.[key], 60);
+    cv[key] =
+      locale === "pt" && key === "country" && value === "Brazil"
+        ? "Brasil"
+        : value;
+  }
+  const address = local(
+    "contact.recruitment_email",
+    source.contact?.recruitment_email,
+  );
+  if (
+    typeof address === "string" &&
+    /^[a-z0-9._+-]+@johnvitor\.com$/i.test(address)
+  ) {
+    used.add("contact.recruitment_email");
+    cv.email = address;
+  } else cv.email = "";
+  const url = local("contact.portfolio", source.contact?.portfolio);
+  if (
+    typeof url === "string" &&
+    /^https:\/\/(www\.)?johnvitor\.com\/?$/.test(url)
+  ) {
+    cv.portfolio = url.replace(/\/$/, "");
+    used.add("contact.portfolio");
+  }
+  const english = read("languages.english", source.languages?.english, 65);
+  if (english)
+    cv.languages = english.replace(
+      /^Fluent English \(self-reported\)$/,
+      "Fluent in English",
     );
-  } else if (imenu.hidden) cv.productStack = [];
-  const jobs = [
-    [/^(?:Clínicas )?Engravida$/i, en ? "559b15b0" : "285a3266"],
-    [/^MediaLaunch$/i, en ? "9efe439e" : "6c936f6f"],
-  ];
-  cv.jobs = cv.jobs.flatMap((entry, i) => {
-    if (i === 0) return [entry]; // Founder role & metrics are CV-confirmed, absent from employment_history.
-    const [pattern, edited] = jobs[i - 1];
-    const { hidden, read, row, path } = find(
-      "employment_history",
-      "employer",
-      pattern,
-    );
-    if (hidden) return [];
-    if (read) {
-      const fields = [
-        ["employer", text(read("employer", true), 65)],
-        ["role", text(read("role"), 80)],
-        [
-          "period",
-          text(read("period", /^\d{4}\s*[–-]\s*\d{4}$/.test(row.period)), 40),
-        ],
-      ];
-      fields.forEach(([key, value], j) => {
-        if (value) {
-          entry[j] = value;
-          used.add(path + "." + key);
-        }
-      });
-      const bullets = strings(read("responsibilities"))
-        .map((x) => text(x, 360))
-        .filter(Boolean);
-      if (bullets.length) used.add(path + ".responsibilities");
-      if (bullets.length && fingerprint(bullets) !== edited)
-        entry[3] = bullets.slice(0, 4);
-    }
-    return [entry];
-  });
-  cv.education = cv.education.flatMap((entry, i) => {
-    const { read, hidden, path } = find(
-      "education_history",
-      "institution",
-      i === 0 ? /UNESP/i : /ETEC/i,
-    );
-    if (hidden) return [];
-    if (read) {
-      const degree = text(read("course"), 100);
-      const period = text(read("period", true), 40);
-      if (degree && period) {
-        const kind = i === 0 ? (en ? "BSc in " : "Bacharelado em ") : "";
-        const label =
-          i === 0 ? (en ? "Expected " : "Previsão de conclusão em ") : "";
-        const end = period.match(/\d{4}$/)?.[0];
-        if (end) {
-          entry[1] = kind + degree + " · " + label + end;
-          used.add(path + ".course");
-          used.add(path + ".period");
-          used.add(path + ".institution");
-        }
-      }
-    }
-    return [entry];
-  });
-  const allowed = Array.isArray(prefs.skill_groups)
-    ? new Set(
-        rows(prefs.skill_groups).flatMap((g) =>
-          rows(g.refs).map((r) => r.key + ":" + r.value),
-        ),
+  if (hidden.has("languages.english")) cv.languages = "";
+
+  function selected(section, identify) {
+    const input = source[section];
+    if (!Array.isArray(input)) return;
+    const order = prefs.row_order?.[section];
+    const chosen = [];
+    input.forEach((row, index) => {
+      if (!row || typeof row !== "object") return;
+      const key = identify(row);
+      if (!key) return;
+      const id = row.cv_id || section + ":" + index;
+      const position = Array.isArray(order) ? order.indexOf(id) : index;
+      if (position < 0) return;
+      const prefix = section + "." + id + ".",
+        mark = section + "." + index + ".";
+      const field = (k, max) => read(prefix + k, row[k], max, mark + k);
+      chosen.push({ position, key, field, prefix, mark, row });
+    });
+    return chosen.sort((a, b) => a.position - b.position);
+  }
+  const jobs = selected(
+    "employment_history",
+    (row) => employers.find(([, pattern]) => pattern.test(row.employer))?.[0],
+  );
+  if (jobs) {
+    cv.jobs = [];
+    for (const { key, field, prefix, mark, row } of jobs) {
+      if (hidden.has(prefix + "employer")) continue;
+      const name = field("employer", 75);
+      if (!name) continue;
+      const items = strings(
+        local(prefix + "responsibilities", row.responsibilities),
       )
-    : null;
-  const groups = [
-    ["frontend"],
-    ["backend", "databases"],
-    ["tools_and_infrastructure"],
-    ["ai_and_llms", "integrations"],
-    ["programming_languages"],
-  ];
-  cv.skills = groups.flatMap((keys, i) => {
-    const terms = [];
-    for (const k of keys) {
-      const items = source.skills?.[k];
-      if (!Array.isArray(items)) continue;
-      items.forEach((item, index) => {
-        const term = text(item, 48);
-        if (
-          !term ||
-          terms.length >= 9 ||
-          terms.includes(term) ||
-          (allowed && !allowed.has(k + ":" + item)) ||
-          (!en && /^AI |^LLM /.test(term))
-        )
-          return;
-        used.add("skills." + k + "." + index);
-        terms.push(term);
-      });
+        .map((s) => text(s, 540))
+        .filter(Boolean);
+      if (items.length) used.add(mark + "responsibilities");
+      cv.jobs.push([name, field("role", 100), field("period", 48), items, key]);
     }
-    const label =
-      cv.skills[i]?.[0] || (en ? "Programming languages" : "Linguagens");
-    if (!terms.length) return !allowed && cv.skills[i] ? [cv.skills[i]] : [];
-    return [[label, terms.join(", ")]];
-  });
+  }
+  const education = selected("education_history", (row) =>
+    schools.some((pattern) => pattern.test(row.institution)),
+  );
+  if (education) {
+    cv.education = [];
+    for (const { field, prefix } of education) {
+      if (hidden.has(prefix + "institution")) continue;
+      const name = field("institution", 100);
+      if (name)
+        cv.education.push([
+          name,
+          [field("course", 180), field("period", 50)]
+            .filter(Boolean)
+            .join(" · "),
+        ]);
+    }
+  }
+  if (source.skills) {
+    const saved = Array.isArray(prefs.skill_groups);
+    const groups = saved
+      ? rows(prefs.skill_groups)
+      : categories.map((key) => ({
+          label: key.replaceAll("_", " "),
+          refs: strings(source.skills?.[key]).map((value) => ({ key, value })),
+        }));
+    cv.skills = [];
+    for (const group of groups) {
+      const label = text(group.label, 80);
+      if (!label) continue;
+      const terms = new Set();
+      for (const { key, value } of rows(group.refs)) {
+        if (
+          !categories.includes(key) ||
+          !Array.isArray(source.skills[key]) ||
+          typeof value !== "string"
+        )
+          continue;
+        const index = source.skills[key].indexOf(value);
+        if (index < 0) continue;
+        const term = read(
+          "skills." + key + "." + value,
+          value,
+          80,
+          "skills." + key + "." + index,
+        );
+        if (term) terms.add(term);
+      }
+      if (terms.size) cv.skills.push([label, [...terms].join(", ")]);
+    }
+  }
   return cv;
 }
-
-// The Knowledge dashboard uses this same projection, without any public copy or secrets.
-// Keep this file identical to carreer-system/lib/website-knowledge.mjs.
 export function websiteUsedPaths(source) {
   const used = new Set();
-  const shape = { jobs: [[], [], []], education: [[], []], skills: [] };
-  for (const locale of ["en", "pt"]) publicProfile(source, locale, shape, used);
+  for (const locale of ["en", "pt"]) publicProfile(source, locale, used);
   return used;
 }

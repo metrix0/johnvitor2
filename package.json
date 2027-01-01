@@ -1,7 +1,10 @@
 {
   "private": true,
   "dependencies": {
-    "@netlify/blobs": "11.0.3"
+    "@netlify/blobs": "11.0.3",
+    "preact": "10.29.0",
+    "preact-render-to-string": "6.6.6",
+    "pdf-lib": "1.17.1"
   },
   "scripts": {
     "test:editor": "playwright test tests/notion-editor.spec.cjs --workers=1"

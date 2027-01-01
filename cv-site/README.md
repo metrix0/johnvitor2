@@ -1,35 +1,21 @@
 # Career pages
 
-The public homepage is in Portuguese. The English CV is at /en. Netlify publishes the existing static root along with unrelated tools and functions. No change to its build process is necessary.
+Netlify routes the Portuguese homepage, /en and both résumé PDFs through `netlify/functions/career-profile.mjs`. A read-only request to the Career System website-profile function supplies the current public profile. The website never receives the raw database row. The CDN can serve the response for 60 seconds and revalidate for another 30. Check the `X-CV-Source` response header for `knowledge` or `fallback`.
 
-## Update the CV
+The approved fields include name, headline, summary, city, state, country, English proficiency, public professional links, a johnvitor.com address, selected jobs, education and skill groups. Markdown emphasis is rendered as text and strong tags. Job copy comes from employment history in saved CV order. No phone, street address, arbitrary recruitment address, evidence notes or application records belong in this profile.
 
-Use Node 24 and pnpm 11 in this directory. Run `pnpm install --frozen-lockfile`. Netlify serves the checked-in HTML, so readers and crawlers never wait for an API.
+## Source and fallback
 
-### Career System Knowledge
+Keep `knowledge.mjs` identical to `carreer-system/lib/website-knowledge.mjs`. The Career System badges and Supabase function both run this projection. Changes to the projection need a coordinated deployment. Ordinary edits in Knowledge are read automatically. If the profile request fails, the function renders the checked-in `src/content.json`. The static pages, social images and PDF fallback also use this snapshot.
 
-- `pnpm run refresh` reads the owner-only `get_cv_source()` RPC using a short-lived session in `CAREER_OWNER_ACCESS_TOKEN`. Only set that variable in a trusted local shell. Keep tokens, raw API responses and database exports out of the repository and out of public builds. The Supabase publishable key alone cannot read Knowledge.
-- Alternatively feed an authorized source projection directly into `node sync.mjs --stdin --required` as a JSON object with a `source` property. This is also the entry point for a connected database export.
-- `knowledge.mjs` selects background, skills, employment, iMenu technologies, languages, country and education. It matches translated text to the original fingerprint using the Career System algorithm. The current introduction and job descriptions have shorter website edits keyed to the original wording. A revised source replaces those edits. Missing fields use local copy in `defaults.json`. The public email, display name, verified iMenu volume and opening proof line are maintained there or in the page, separately from private application details.
-- Check the diff of `src/content.json` before publication. Only publish facts approved for the public site. The public snapshot is shared by the site and PDFs. If the source is unavailable, a normal build keeps the last snapshot. A required refresh reports failure.
-- Run `pnpm run build`. If an owner session is set the prebuild refreshes the snapshot. Regenerate both PDFs with `python resumes.py` using ReportLab. Verify page fit and selectable text, regenerate social cards, and commit the snapshot and generated files. Live changes require a new deployment.
+Keep the random `CV_PROFILE_READ_TOKEN` in Netlify's environment. Only its digest belongs in the private Supabase function. Never put tokens or raw Knowledge in public files. The endpoint accepts no query parameters for selecting records.
 
-### Website badges in Knowledge
+## Development
 
-`websiteUsedPaths()` runs the same projection in both languages to label fields used on the next refresh. Keep `knowledge.mjs` and Career System's `lib/website-knowledge.mjs` identical when changing this mapping. The badges indicate source usage, including reviewed edits. They do not confirm a deployment.
+Install the root package dependencies and run `pnpm install --frozen-lockfile` here with Node 24. To refresh the static fallback, set a short-lived `CAREER_OWNER_ACCESS_TOKEN` locally and run `pnpm run refresh`. Alternatively pipe an approved owner export into `node sync.mjs --stdin --required`. Inspect the resulting content diff. A normal build works offline.
 
-### Optional video
+Run `pnpm test`, then `pnpm run build`. Commit the generated pages, icon module, and PDFs. The same JSX and PDF functions render the live responses. Use `node preview.mjs` for the static preview on port 4173. Use `node cards.mjs` to regenerate share images and `node check.mjs` for browser checks. These require Playwright. Set CHANNEL=chrome for installed Chrome and CV_URL for a different preview. Deployed checks require live Knowledge responses.
 
-Both entries in `src/video.json` are empty by default, leaving a 16:9 photograph with no player or YouTube request. To activate a locale, enter its YouTube watch or share URL and rebuild. With JavaScript, a click replaces the portrait with the embedded player. Unavailable embeds restore the portrait and expose a direct link. Without JavaScript the poster links directly to YouTube.
+## Optional video
 
-## Contact and résumé
-
-The main résumé link opens the matching PDF in a new tab. Netlify's `_headers` requests inline viewing. Browser settings may still force downloads. The email action copies the displayed address and selects the address on clipboard failure. Confirm any new alias receives mail before updating the address in the page and PDF source.
-
-## Preview and test
-
-Run `node preview.mjs` to start a loopback-only static preview on port 4173. Set PORT to override. With the root package's Playwright installed and a Chromium browser available, run `node check.mjs` for the two-language smoke test. Use CHANNEL=chrome for installed Chrome and CV_URL to select a different preview URL. Run `node cards.mjs` to update social images.
-
-Analytics only run on the production domain. The cv_ events cover email copies, PDF clicks, profile links, video starts and completions. These are engagement indicators. Track actual interviews separately.
-
-Run `pnpm test` for mapping and URL validation. The smoke test also simulates an embed and a failed player without contacting YouTube.
+Both entries in `src/video.json` are empty. Enter a YouTube watch URL for either language to enable playback inside the 16:9 photo area. A failed embed restores the portrait with an external link. No player loads until clicked.

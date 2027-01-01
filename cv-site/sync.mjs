@@ -9,9 +9,7 @@ if (
   !process.env.CAREER_OWNER_ACCESS_TOKEN
 )
   process.exit(0);
-const base = JSON.parse(
-  await readFile(new URL("./defaults.json", import.meta.url), "utf8"),
-);
+
 async function readSource() {
   if (process.argv.includes("--stdin")) {
     let input = "";
@@ -48,11 +46,14 @@ try {
   )
     throw Error("No usable profile");
   const out = Object.fromEntries(
-    ["en", "pt"].map((locale) => [
-      locale,
-      publicProfile(source, locale, base[locale]),
-    ]),
+    ["en", "pt"].map((locale) => [locale, publicProfile(source, locale)]),
   );
+  if (
+    Object.values(out).some(
+      (cv) => !cv.name || !cv.role || !cv.proof || !cv.jobs.length,
+    )
+  )
+    throw Error("Incomplete profile");
   const tmp = new URL("./.content.tmp", import.meta.url);
   await writeFile(tmp, JSON.stringify(out, null, 2) + "\n");
   await rename(tmp, file);

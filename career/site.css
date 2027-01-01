@@ -308,7 +308,6 @@ h1 > span {
   margin: 1.3em 0 1.8em;
   line-height: 1.76;
 }
-.bio strong,
 .impact strong {
   white-space: nowrap;
 }
@@ -612,8 +611,7 @@ li::marker {
   padding: 30px 10% 30px 0;
   border-top: 1px solid #75371550;
 }
-.tools > div:nth-child(n + 4) {
-  grid-column: span 3;
+.tools > div:nth-last-child(-n + 3) {
   padding-bottom: 0;
 }
 dt {
@@ -1354,19 +1352,7 @@ button:active,
 .work-art .date {
   color: rgb(var(--accent));
 }
-.technologies {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 21px;
-}
-.technologies span {
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  padding: 5px 10px;
-  color: #e9cca9;
-  font-size: 0.8rem;
-}
+
 .jobs article:before {
   top: 43px;
 }
@@ -1435,43 +1421,84 @@ button:active,
     font-size: 11px;
   }
 }
-@media screen and (prefers-reduced-motion: no-preference) {
-  .work-art:after,
-  .portrait:after,
-  .primary:after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      112deg,
-      transparent 34%,
-      #ffdc990a 43%,
-      #ffe8bc27 49%,
-      #ffd28c0f 53%,
-      transparent 62%
-    );
-    background-size: 280% 100%;
-    background-position: var(--glint, 0%) 50%;
-    transition: background-position 0.48s ease-out;
+.summary-line {
+  display: block;
+  text-wrap: pretty;
+}
+@media (max-width: 1100px), (min-width: 1101px) and (max-width: 1350px) {
+  .role span {
+    display: block;
+    color: var(--gold);
+    font-size: 0.84em;
+    margin-top: 0.25em;
   }
-  .portrait:after {
-    opacity: 0.55;
-  }
-  .portrait:has(.embed:not([hidden])):after {
+  .role i {
     display: none;
   }
-  .primary {
-    position: relative;
-    overflow: hidden;
+}
+@media (min-width: 561px) and (max-width: 800px) {
+  h1 {
+    font-size: min(8.3vw, 55px);
   }
-  .primary:after {
-    mix-blend-mode: overlay;
+}
+.summary-line + .summary-line {
+  margin-top: 0.4em;
+}
+.index strong {
+  color: var(--fg);
+}
+#auin .work-art {
+  --accent: 99, 169, 240;
+  background-color: #101828;
+}
+#auin h3 {
+  font-size: clamp(23px, 2vw, 32px);
+}
+h1 > b {
+  font-size: 0.83em;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+.role i {
+  font-style: normal;
+}
+.role {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.caption {
+  font-size: clamp(0.76rem, 1.03vw, 0.9rem);
+}
+@media (max-width: 1100px) {
+  .caption > * {
+    gap: 5px;
   }
-  .hero h1 > span {
-    background-size: 185% 100%;
-    background-position: var(--glint, 50%) 50%;
-    transition: background-position 0.45s ease-out;
+}
+@media (max-width: 560px) {
+  .caption {
+    font-size: 0.72rem;
+  }
+  .caption > span {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .caption a {
+    margin-left: 8px;
+  }
+  .role {
+    font-size: clamp(17px, 4.5vw, 22px);
+  }
+  .bio {
+    line-height: 1.6;
+  }
+}
+@media (max-width: 380px) {
+  .caption span svg,
+  .caption a .icon {
+    display: none;
+  }
+  .caption {
+    font-size: 0.665rem;
   }
 }
 @media print {

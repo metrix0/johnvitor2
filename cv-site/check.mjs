@@ -23,11 +23,13 @@ try {
     ["/en", "en"],
     ["/", "br"],
   ]) {
-    await page.goto(base + path);
+    const response = await page.goto(base + path);
+    if (base.includes("netlify.app"))
+      assert.equal(response.headers()["x-cv-source"], "knowledge");
     await page.evaluate(() => document.fonts.ready);
     assert.equal(
       (await page.locator("h1").textContent()).replace(/\s+/g, " ").trim(),
-      "João Almeida.",
+      "João Vitor Almeida.",
     );
     assert.equal(
       await page
@@ -58,7 +60,7 @@ try {
       "",
     );
     assert.equal(await page.locator("meta[name=description]").count(), 1);
-    assert.equal(await page.locator(".jobs article").count(), 3);
+    assert.equal(await page.locator(".jobs article").count(), 4);
     const expectedURL = "https://johnvitor.com" + path;
     const graph = JSON.parse(
       await page.locator('script[type="application/ld+json"]').textContent(),
@@ -66,9 +68,20 @@ try {
     assert.equal(graph.mainEntity["@type"], "Person");
     assert.equal(
       graph.mainEntity.jobTitle,
-      await page.locator(".role").innerText(),
+      (await page.locator(".role").textContent()).trim().replace(/\s+/g," "),
     );
     assert.equal(graph.url, expectedURL);
+    assert.equal(graph.mainEntity.address.addressLocality, "Rio Claro");
+    assert.equal(graph.mainEntity.address.addressRegion, "SP");
+    assert.match(
+      await page.locator(".caption span").innerText(),
+      /Rio Claro, SP, Bra[sz]il/,
+    );
+    assert.match(
+      await page.locator(".bio strong").first().innerText(),
+      /R\$\s?10.*GMV/,
+    );
+    assert.equal(await page.locator(".tools dt").count(), 12);
     assert.equal(
       await page.locator("link[rel=canonical]").getAttribute("href"),
       expectedURL,
@@ -138,6 +151,8 @@ try {
     });
     await tab.close();
     const pdf = await context.request.get(base + pathPDF);
+    if (base.includes("netlify.app"))
+      assert.equal(pdf.headers()["x-cv-source"], "knowledge");
     assert.match(pdf.headers()["content-type"], /^application\/pdf/);
     assert.match(pdf.headers()["content-disposition"], /^inline/);
     assert.deepEqual(
@@ -150,7 +165,7 @@ try {
     );
     assert.equal(
       await page.evaluate(() => navigator.clipboard.readText()),
-      "ctt@johnvitor.com",
+      "j@johnvitor.com",
     );
     await page.evaluate(() =>
       Object.defineProperty(navigator, "clipboard", {
@@ -161,7 +176,7 @@ try {
     await page.locator(".address button").click();
     assert.equal(
       await page.evaluate(() => window.getSelection().toString()),
-      "ctt@johnvitor.com",
+      "j@johnvitor.com",
     );
     await page.locator(".locales a:not([aria-current])").click();
     await page.waitForURL(base + (code === "en" ? "/" : "/en"));
@@ -185,37 +200,12 @@ try {
       .evaluate((el) => getComputedStyle(el).animationDelay),
     "0.24s",
   );
-  const glint = () =>
-    animated
-      .locator(".portrait")
-      .evaluate((el) => el.style.getPropertyValue("--glint"));
-  await animated.mouse.move(110, 310);
-  await animated.waitForFunction(
-    () =>
-      parseFloat(
-        document.querySelector(".portrait").style.getPropertyValue("--glint"),
-      ) > 75,
-  );
-  const start = await glint();
-  await animated.mouse.move(600, 310);
-  await animated.waitForFunction(
-    (old) =>
-      document.querySelector(".portrait").style.getPropertyValue("--glint") !==
-      old,
-    start,
-  );
-  await animated.locator("#engravida").scrollIntoViewIfNeeded();
-  await animated.waitForFunction(() =>
-    document
-      .querySelector("#engravida .work-art")
-      .style.getPropertyValue("--glint"),
-  );
   await animated.goto(base + "/en");
   assert.equal(await animated.locator("html.opening").count(), 0);
   assert(await plain.locator(".resume").getAttribute("href"));
   assert.equal(
-    await plain.locator(".role").innerText(),
-    (await plain.title()).split(" — ")[1].split(" | ")[0],
+    (await plain.locator(".role").textContent()).trim().replace(/\s+/g," "),
+    (await plain.title()).split(" — ")[1],
   );
   // Exercise the future player with a fake provider. Never send a viewer to YouTube during tests.
   const fixture = await browser.newPage({

@@ -51,7 +51,7 @@ try {
   const cv = Object.fromEntries(["en","pt"].map(locale=>[locale,publicProfile(source,locale,new Set(),"cv")]));
   if (
     Object.values(out).some(
-      (cv) => !cv.name || !cv.role || !cv.proof,
+      (cv) => !cv.name || !cv.headline.length || !cv.summary.length,
     )
   )
     throw Error("Incomplete profile");

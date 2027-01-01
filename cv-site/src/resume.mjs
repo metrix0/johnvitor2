@@ -7,7 +7,7 @@ const left = 38,
   span = right - left;
 export async function resume(cv, en) {
   const doc = await PDFDocument.create({ updateMetadata: false });
-  doc.setTitle(cv.name + " | " + cv.role);
+  doc.setTitle(cv.name + " | " + cv.headline.join(" | "));
   doc.setAuthor(cv.name);
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -45,7 +45,7 @@ export async function resume(cv, en) {
     draw(cv.name, doc.getPageCount() === 1 ? 22 : 15, bold);
     end(String(doc.getPageCount()).padStart(2, "0"), 10);
     y -= 20;
-    draw(cv.role, 12, bold, bronze);
+    draw(cv.headline.join(" | "), 12, bold, bronze);
     y -= 16;
     draw(
       [
@@ -117,7 +117,7 @@ export async function resume(cv, en) {
     y -= 2.7;
   }
   next();
-  paragraph([cv.proof, cv.intro].join(" "), 10.5);
+  paragraph(cv.summary.join(" "), 10.5);
   y -= 7;
   section(t("Experience", "Experiência profissional"));
   for (const [company, role, period, items] of cv.jobs) {
@@ -155,7 +155,7 @@ export async function resume(cv, en) {
     if (y < 95) next();
     draw(label, 10.7, bold);
     y -= 14;
-    paragraph(terms, 10.2);
+    paragraph(terms.join(", "), 10.2);
     y -= 6;
   }
   if (y < 154) next();

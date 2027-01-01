@@ -14,7 +14,7 @@ function text(value, max = 500, markdown = false) {
     ? s
     : "";
 }
-import { localized, publicationRows, publicationSkills } from "./publication.mjs";
+import { localized, publicationRows, publicationSkills, publicationText, translatedItems, limit } from "./publication.mjs";
 export { fingerprint } from "./publication.mjs";
 // These keys select optional website icons only; they never select or order content.
 const employerKeys = [
@@ -23,9 +23,9 @@ const employerKeys = [
 ];
 export function publicProfile(source, locale, used = new Set(), output = "website") {
   const cv = {
-    proof: "",
-    intro: "",
-    role: "",
+    summary: [],
+    experience_summary: [],
+    headline: [],
     name: "",
     github: "",
     linkedin: "",
@@ -41,10 +41,7 @@ export function publicProfile(source, locale, used = new Set(), output = "websit
     if (value) used.add(mark);
     return value;
   }
-  cv.availability =
-    locale === "pt"
-      ? "Busco vaga em tempo integral"
-      : "Open to full-time roles";
+  cv.availability = read("availability.public_label", source.availability?.public_label, 100);
   const display = read("candidate", source.candidate, 75);
   if (display) cv.name = display;
   for (const [key, pattern] of [
@@ -58,28 +55,21 @@ export function publicProfile(source, locale, used = new Set(), output = "websit
       used.add(path);
     } else cv[key] = "";
   }
-  const headline = read(
-    "background.headline",
-    source.background?.headline,
-    120,
-  );
-  if (headline) cv.role = headline;
-  // Preserve paragraph breaks and emphasis without injecting source HTML.
-  const raw = local("background.en", source.background?.en);
-  const lines =
-    typeof raw === "string"
-      ? raw
-          .split(/\r?\n/)
-          .map((s) => text(s, 600, true))
-          .filter(Boolean)
-      : [];
-  if (lines.length) {
-    used.add("background.en");
-    cv.proof = lines.slice(0, 2).join("\n");
-    cv.intro = lines.slice(2).join(" ");
-  } else {
-    cv.proof = "";
-    cv.intro = "";
+  function rows(field,start,count) {
+    return publicationText(source,output,field,locale,start,count).flatMap(({value,index})=>{
+      const clean=text(value,600,field==="summary");
+      if(!clean)return [];
+      used.add("background."+field+"."+index);
+      return [clean];
+    });
+  }
+  cv.headline=rows("headline",0,limit(source,output,"headline"));
+  cv.summary=rows("summary",0,limit(source,output,"summary"));
+  // Independent explicit range for the existing experience introduction, never all remaining rows.
+  if(output==="website") {
+    const start=limit(source,output,"experience_summary","start");
+    const count=limit(source,output,"experience_summary","count");
+    cv.experience_summary=rows("summary",start,count);
   }
   for (const key of ["city", "state", "country"]) {
     const path = "location." + key;
@@ -123,7 +113,7 @@ export function publicProfile(source, locale, used = new Set(), output = "websit
     const key = employerKeys.find(([,pattern])=>pattern.test(employer))?.[0] ||
       (employer || role).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     const name = employer || (locale==="pt"?"Autônomo":"Freelance");
-    const items = strings(local(mark+"responsibilities",row.responsibilities)).map(s=>text(s,540)).filter(Boolean);
+    const items = strings(translatedItems(source,locale,row.responsibilities)).map(s=>text(s,540)).filter(Boolean);
     if (items.length) used.add(mark+"responsibilities");
     cv.jobs.push([name,role,read(mark+"period",row.period,48),items,key]);
   }
@@ -132,9 +122,11 @@ export function publicProfile(source, locale, used = new Set(), output = "websit
     const name = read(mark+"institution",row.institution,100);
     if(name) cv.education.push([name,[read(mark+"course",row.course,180),read(mark+"period",row.period,50)].filter(Boolean).join(" · ")]);
   }
-  for (const {key,label,items} of publicationSkills(source,output,locale)) {
-    const terms = items.map(({value,index})=>read("skills."+key+"."+index,value,80)).filter(Boolean);
-    if(terms.length) cv.skills.push([label,[...new Set(terms)].join(", ")]);
+  for (const {index:groupIndex,label,items} of publicationSkills(source,output,locale)) {
+    const prefix="skills."+groupIndex;
+    const name=text(label,100);
+    const terms=items.map(({value,index})=>read(prefix+".items."+index,value,80)).filter(Boolean);
+    if(name&&terms.length) {used.add(prefix+".label");cv.skills.push([name,[...new Set(terms)]]);}
   }
   for (const {row,index} of publicationRows(source,output,"projects")) {
     const mark="projects."+index+".";

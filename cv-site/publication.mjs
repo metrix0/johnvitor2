@@ -1,14 +1,4 @@
 // The arrays in Knowledge own both facts and priority. Publication stores only numeric caps.
-export const categories = [
-  ["frontend","Frontend","Frontend"],
-  ["backend","Backend & APIs","Backend e APIs"],
-  ["databases","Data","Dados"],
-  ["ai_and_llms","AI & LLMs","IA e LLMs"],
-  ["programming_languages","Programming languages","Linguagens de programação"],
-  ["tools_and_infrastructure","Tools & infrastructure","Ferramentas e infraestrutura"],
-  ["integrations","Integrations","Integrações"],
-  ["additional_recorded_experience","Additional skills","Outras habilidades"],
-];
 export function fingerprint(value) {
   const s = JSON.stringify(value) ?? "null";
   let h = 2166136261;
@@ -29,10 +19,22 @@ export function publicationRows(source, output, section) {
   return Array.isArray(input) ? input.slice(0, limit(source,output,section))
     .flatMap((row,index) => row && typeof row === "object" && !Array.isArray(row) ? [{row,index}] : []) : [];
 }
+// Each list owns its order. Skill-group limits travel with the group, not an ID or index.
+export function publicationText(source, output, field, locale, start = 0, count = limit(source,output,field)) {
+  const list = source.background?.[field];
+  return Array.isArray(list) ? list.slice(start,start+count).flatMap((value,i) =>
+    typeof value === "string" && value.trim() ? [{value:localized(source,locale,value),index:start+i}] : []) : [];
+}
+export function translatedItems(source, locale, input) {
+  return Array.isArray(input) ? input.map(value=>localized(source,locale,value)) : [];
+}
 export function publicationSkills(source, output, locale) {
-  return categories.map(([key,en,pt]) => ({
-    key, label:locale === "pt" ? pt : en,
-    items: Array.isArray(source.skills?.[key]) ? source.skills[key].slice(0,limit(source,output,"skills",key))
-      .flatMap((value,index) => typeof value === "string" && value.trim() ? [{value,index}] : []) : []
-  })).filter(group => group.items.length);
+  return (Array.isArray(source.skills) ? source.skills : []).flatMap((group,index) => {
+    if (!group || typeof group.label !== "string" || !Array.isArray(group.items)) return [];
+    const n = group.limits?.[output];
+    const count = Number.isSafeInteger(n) && n>=0 && n<=1000 ? n : 0;
+    const items = group.items.slice(0,count).flatMap((value,index) =>
+      typeof value === "string" && value.trim() ? [{value,index}] : []);
+    return items.length ? [{index,label:localized(source,locale,group.label),items}] : [];
+  });
 }

@@ -1,42 +1,9 @@
 {
   "en": {
-    "proof": "Built and run iMenu, a restaurant ordering platform with **R$10M+ in GMV**.\nLaunched **50+ client websites and web apps**.",
-    "intro": "Development with **LLM integrations, agent orchestration, and automations.**",
-    "role": "Software Engineer | Full-Stack & Applied AI",
     "name": "João Vitor Almeida",
     "github": "https://github.com/metrix0",
     "linkedin": "https://linkedin.com/in/john-vitor",
     "languages": "English (fluent)",
-    "skills": [
-      [
-        "Frontend",
-        "React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron, HTML/CSS"
-      ],
-      [
-        "Backend & APIs",
-        "Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod, Graph APIs"
-      ],
-      [
-        "Data",
-        "SQL, PostgreSQL, Supabase (Auth, Realtime, Storage), Google Cloud BigQuery, MySQL, MongoDB"
-      ],
-      [
-        "AI & LLMs",
-        "OpenAI API, Amazon Bedrock, Groq, DeepSeek, Tool calling, structured outputs, batch inference, PyTorch, scikit-learn, ONNX Runtime Web"
-      ],
-      [
-        "Programming languages",
-        "Python, Java, C, C++"
-      ],
-      [
-        "Tools & infrastructure",
-        "Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions, Jest, Playwright, Sentry, PostHog, Git, ChatGPT, OpenAI Codex, Claude Code"
-      ],
-      [
-        "Integrations",
-        "WhatsApp Business API, Blip, CliniSYS, TinTim, Monday.com, Mercado Pago, Asaas, PayZu, Meta Conversions API, Google Ads API"
-      ]
-    ],
     "jobs": [
       [
         "iMenu",
@@ -99,46 +66,125 @@
     "state": "SP",
     "country": "Brazil",
     "email": "j@johnvitor.com",
-    "portfolio": "https://johnvitor.com"
+    "portfolio": "https://johnvitor.com",
+    "headline": [
+      "Software Engineer",
+      "Full-Stack & Applied AI"
+    ],
+    "summary": [
+      "Built and run iMenu, a restaurant ordering platform with **R$10M+ in GMV**.",
+      "Launched **50+ client websites and web apps**."
+    ],
+    "experience_summary": [
+      "Development with **LLM integrations, agent orchestration, and automations.**"
+    ],
+    "skills": [
+      [
+        "Frontend",
+        [
+          "React",
+          "Next.js",
+          "TypeScript",
+          "JavaScript",
+          "Tailwind CSS",
+          "Zustand",
+          "Recharts",
+          "Electron",
+          "HTML/CSS"
+        ]
+      ],
+      [
+        "Backend & APIs",
+        [
+          "Node.js",
+          "Express",
+          "FastAPI",
+          "REST APIs",
+          "GraphQL",
+          "webhooks",
+          "WebSockets",
+          "Zod",
+          "Graph APIs"
+        ]
+      ],
+      [
+        "Data",
+        [
+          "SQL",
+          "PostgreSQL",
+          "Supabase (Auth, Realtime, Storage)",
+          "Google Cloud BigQuery",
+          "MySQL",
+          "MongoDB"
+        ]
+      ],
+      [
+        "AI & LLMs",
+        [
+          "OpenAI API",
+          "Amazon Bedrock",
+          "Groq",
+          "DeepSeek",
+          "Tool calling",
+          "structured outputs",
+          "batch inference",
+          "PyTorch",
+          "scikit-learn",
+          "ONNX Runtime Web"
+        ]
+      ],
+      [
+        "Programming languages",
+        [
+          "Python",
+          "Java",
+          "C",
+          "C++"
+        ]
+      ],
+      [
+        "Tools & infrastructure",
+        [
+          "Docker",
+          "Linux",
+          "Caddy",
+          "AWS (S3, Lightsail)",
+          "Vercel",
+          "Netlify",
+          "Oracle",
+          "GitHub Actions",
+          "Jest",
+          "Playwright",
+          "Sentry",
+          "PostHog",
+          "Git",
+          "ChatGPT",
+          "OpenAI Codex",
+          "Claude Code"
+        ]
+      ],
+      [
+        "Integrations",
+        [
+          "WhatsApp Business API",
+          "Blip",
+          "CliniSYS",
+          "TinTim",
+          "Monday.com",
+          "Mercado Pago",
+          "Asaas",
+          "PayZu",
+          "Meta Conversions API",
+          "Google Ads API"
+        ]
+      ]
+    ]
   },
   "pt": {
-    "proof": "Criei e mantenho o iMenu, uma plataforma de pedidos para restaurantes com **R$ 10 milhões+ em GMV**.\nLancei **mais de 50 sites e aplicações web para clientes**.",
-    "intro": "Desenvolvimento com **integrações de LLMs, orquestração de agentes e automações.**",
-    "role": "Engenharia de Software | Full-Stack e IA Aplicada",
     "name": "João Vitor Almeida",
     "github": "https://github.com/metrix0",
     "linkedin": "https://linkedin.com/in/john-vitor",
     "languages": "Inglês fluente",
-    "skills": [
-      [
-        "Frontend",
-        "React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron, HTML/CSS"
-      ],
-      [
-        "Backend e APIs",
-        "Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod, Graph APIs"
-      ],
-      [
-        "Dados",
-        "SQL, PostgreSQL, Supabase (Auth, Realtime, Storage), Google Cloud BigQuery, MySQL, MongoDB"
-      ],
-      [
-        "IA e LLMs",
-        "OpenAI API, Amazon Bedrock, Groq, DeepSeek, Chamada de ferramentas, saídas estruturadas, inferência em lote, PyTorch, scikit-learn, ONNX Runtime Web"
-      ],
-      [
-        "Linguagens de programação",
-        "Python, Java, C, C++"
-      ],
-      [
-        "Ferramentas e infraestrutura",
-        "Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions, Jest, Playwright, Sentry, PostHog, Git, ChatGPT, OpenAI Codex, Claude Code"
-      ],
-      [
-        "Integrações",
-        "WhatsApp Business API, Blip, CliniSYS, TinTim, Monday.com, Mercado Pago, Asaas, PayZu, Meta Conversions API, Google Ads API"
-      ]
-    ],
     "jobs": [
       [
         "iMenu",
@@ -201,47 +247,126 @@
     "state": "SP",
     "country": "Brasil",
     "email": "j@johnvitor.com",
-    "portfolio": "https://johnvitor.com"
+    "portfolio": "https://johnvitor.com",
+    "headline": [
+      "Engenharia de Software",
+      "Full-Stack e IA Aplicada"
+    ],
+    "summary": [
+      "Criei e mantenho o iMenu, uma plataforma de pedidos para restaurantes com **R$ 10 milhões+ em GMV**.",
+      "Lancei **mais de 50 sites e aplicações web para clientes**."
+    ],
+    "experience_summary": [
+      "Desenvolvimento com **integrações de LLMs, orquestração de agentes e automações.**"
+    ],
+    "skills": [
+      [
+        "Frontend",
+        [
+          "React",
+          "Next.js",
+          "TypeScript",
+          "JavaScript",
+          "Tailwind CSS",
+          "Zustand",
+          "Recharts",
+          "Electron",
+          "HTML/CSS"
+        ]
+      ],
+      [
+        "Backend e APIs",
+        [
+          "Node.js",
+          "Express",
+          "FastAPI",
+          "REST APIs",
+          "GraphQL",
+          "webhooks",
+          "WebSockets",
+          "Zod",
+          "Graph APIs"
+        ]
+      ],
+      [
+        "Dados",
+        [
+          "SQL",
+          "PostgreSQL",
+          "Supabase (Auth, Realtime, Storage)",
+          "Google Cloud BigQuery",
+          "MySQL",
+          "MongoDB"
+        ]
+      ],
+      [
+        "IA e LLMs",
+        [
+          "OpenAI API",
+          "Amazon Bedrock",
+          "Groq",
+          "DeepSeek",
+          "Chamada de ferramentas",
+          "saídas estruturadas",
+          "inferência em lote",
+          "PyTorch",
+          "scikit-learn",
+          "ONNX Runtime Web"
+        ]
+      ],
+      [
+        "Linguagens de programação",
+        [
+          "Python",
+          "Java",
+          "C",
+          "C++"
+        ]
+      ],
+      [
+        "Ferramentas e infraestrutura",
+        [
+          "Docker",
+          "Linux",
+          "Caddy",
+          "AWS (S3, Lightsail)",
+          "Vercel",
+          "Netlify",
+          "Oracle",
+          "GitHub Actions",
+          "Jest",
+          "Playwright",
+          "Sentry",
+          "PostHog",
+          "Git",
+          "ChatGPT",
+          "OpenAI Codex",
+          "Claude Code"
+        ]
+      ],
+      [
+        "Integrações",
+        [
+          "WhatsApp Business API",
+          "Blip",
+          "CliniSYS",
+          "TinTim",
+          "Monday.com",
+          "Mercado Pago",
+          "Asaas",
+          "PayZu",
+          "Meta Conversions API",
+          "Google Ads API"
+        ]
+      ]
+    ]
   },
   "cv": {
     "en": {
-      "proof": "Built and run iMenu, a restaurant ordering platform with **R$10M+ in GMV**.\nLaunched **50+ client websites and web apps**.",
-      "intro": "Development with **LLM integrations, agent orchestration, and automations.**",
-      "role": "Software Engineer | Full-Stack & Applied AI",
       "name": "João Vitor Almeida",
       "github": "https://github.com/metrix0",
       "linkedin": "https://linkedin.com/in/john-vitor",
       "languages": "English (fluent)",
-      "skills": [
-        [
-          "Frontend",
-          "React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron, HTML/CSS"
-        ],
-        [
-          "Backend & APIs",
-          "Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod, Graph APIs"
-        ],
-        [
-          "Data",
-          "SQL, PostgreSQL, Supabase (Auth, Realtime, Storage), Google Cloud BigQuery, MySQL, MongoDB"
-        ],
-        [
-          "AI & LLMs",
-          "OpenAI API, Amazon Bedrock, Groq, DeepSeek, Tool calling, structured outputs, batch inference, PyTorch, scikit-learn, ONNX Runtime Web"
-        ],
-        [
-          "Programming languages",
-          "Python, Java, C, C++"
-        ],
-        [
-          "Tools & infrastructure",
-          "Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions, Jest, Playwright, Sentry, PostHog, Git, ChatGPT, OpenAI Codex, Claude Code"
-        ],
-        [
-          "Integrations",
-          "WhatsApp Business API, Blip, CliniSYS, TinTim, Monday.com, Mercado Pago, Asaas, PayZu, Meta Conversions API, Google Ads API"
-        ]
-      ],
       "jobs": [
         [
           "iMenu",
@@ -313,46 +438,124 @@
       "state": "SP",
       "country": "Brazil",
       "email": "j@johnvitor.com",
-      "portfolio": "https://johnvitor.com"
+      "portfolio": "https://johnvitor.com",
+      "headline": [
+        "Software Engineer",
+        "Full-Stack & Applied AI"
+      ],
+      "summary": [
+        "Built and run iMenu, a restaurant ordering platform with **R$10M+ in GMV**.",
+        "Launched **50+ client websites and web apps**.",
+        "Development with **LLM integrations, agent orchestration, and automations.**"
+      ],
+      "experience_summary": [],
+      "skills": [
+        [
+          "Frontend",
+          [
+            "React",
+            "Next.js",
+            "TypeScript",
+            "JavaScript",
+            "Tailwind CSS",
+            "Zustand",
+            "Recharts",
+            "Electron",
+            "HTML/CSS"
+          ]
+        ],
+        [
+          "Backend & APIs",
+          [
+            "Node.js",
+            "Express",
+            "FastAPI",
+            "REST APIs",
+            "GraphQL",
+            "webhooks",
+            "WebSockets",
+            "Zod",
+            "Graph APIs"
+          ]
+        ],
+        [
+          "Data",
+          [
+            "SQL",
+            "PostgreSQL",
+            "Supabase (Auth, Realtime, Storage)",
+            "Google Cloud BigQuery",
+            "MySQL",
+            "MongoDB"
+          ]
+        ],
+        [
+          "AI & LLMs",
+          [
+            "OpenAI API",
+            "Amazon Bedrock",
+            "Groq",
+            "DeepSeek",
+            "Tool calling",
+            "structured outputs",
+            "batch inference",
+            "PyTorch",
+            "scikit-learn",
+            "ONNX Runtime Web"
+          ]
+        ],
+        [
+          "Programming languages",
+          [
+            "Python",
+            "Java",
+            "C",
+            "C++"
+          ]
+        ],
+        [
+          "Tools & infrastructure",
+          [
+            "Docker",
+            "Linux",
+            "Caddy",
+            "AWS (S3, Lightsail)",
+            "Vercel",
+            "Netlify",
+            "Oracle",
+            "GitHub Actions",
+            "Jest",
+            "Playwright",
+            "Sentry",
+            "PostHog",
+            "Git",
+            "ChatGPT",
+            "OpenAI Codex",
+            "Claude Code"
+          ]
+        ],
+        [
+          "Integrations",
+          [
+            "WhatsApp Business API",
+            "Blip",
+            "CliniSYS",
+            "TinTim",
+            "Monday.com",
+            "Mercado Pago",
+            "Asaas",
+            "PayZu",
+            "Meta Conversions API",
+            "Google Ads API"
+          ]
+        ]
+      ]
     },
     "pt": {
-      "proof": "Criei e mantenho o iMenu, uma plataforma de pedidos para restaurantes com **R$ 10 milhões+ em GMV**.\nLancei **mais de 50 sites e aplicações web para clientes**.",
-      "intro": "Desenvolvimento com **integrações de LLMs, orquestração de agentes e automações.**",
-      "role": "Engenharia de Software | Full-Stack e IA Aplicada",
       "name": "João Vitor Almeida",
       "github": "https://github.com/metrix0",
       "linkedin": "https://linkedin.com/in/john-vitor",
       "languages": "Inglês fluente",
-      "skills": [
-        [
-          "Frontend",
-          "React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron, HTML/CSS"
-        ],
-        [
-          "Backend e APIs",
-          "Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod, Graph APIs"
-        ],
-        [
-          "Dados",
-          "SQL, PostgreSQL, Supabase (Auth, Realtime, Storage), Google Cloud BigQuery, MySQL, MongoDB"
-        ],
-        [
-          "IA e LLMs",
-          "OpenAI API, Amazon Bedrock, Groq, DeepSeek, Chamada de ferramentas, saídas estruturadas, inferência em lote, PyTorch, scikit-learn, ONNX Runtime Web"
-        ],
-        [
-          "Linguagens de programação",
-          "Python, Java, C, C++"
-        ],
-        [
-          "Ferramentas e infraestrutura",
-          "Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions, Jest, Playwright, Sentry, PostHog, Git, ChatGPT, OpenAI Codex, Claude Code"
-        ],
-        [
-          "Integrações",
-          "WhatsApp Business API, Blip, CliniSYS, TinTim, Monday.com, Mercado Pago, Asaas, PayZu, Meta Conversions API, Google Ads API"
-        ]
-      ],
       "jobs": [
         [
           "iMenu",
@@ -424,7 +627,118 @@
       "state": "SP",
       "country": "Brasil",
       "email": "j@johnvitor.com",
-      "portfolio": "https://johnvitor.com"
+      "portfolio": "https://johnvitor.com",
+      "headline": [
+        "Engenharia de Software",
+        "Full-Stack e IA Aplicada"
+      ],
+      "summary": [
+        "Criei e mantenho o iMenu, uma plataforma de pedidos para restaurantes com **R$ 10 milhões+ em GMV**.",
+        "Lancei **mais de 50 sites e aplicações web para clientes**.",
+        "Desenvolvimento com **integrações de LLMs, orquestração de agentes e automações.**"
+      ],
+      "experience_summary": [],
+      "skills": [
+        [
+          "Frontend",
+          [
+            "React",
+            "Next.js",
+            "TypeScript",
+            "JavaScript",
+            "Tailwind CSS",
+            "Zustand",
+            "Recharts",
+            "Electron",
+            "HTML/CSS"
+          ]
+        ],
+        [
+          "Backend e APIs",
+          [
+            "Node.js",
+            "Express",
+            "FastAPI",
+            "REST APIs",
+            "GraphQL",
+            "webhooks",
+            "WebSockets",
+            "Zod",
+            "Graph APIs"
+          ]
+        ],
+        [
+          "Dados",
+          [
+            "SQL",
+            "PostgreSQL",
+            "Supabase (Auth, Realtime, Storage)",
+            "Google Cloud BigQuery",
+            "MySQL",
+            "MongoDB"
+          ]
+        ],
+        [
+          "IA e LLMs",
+          [
+            "OpenAI API",
+            "Amazon Bedrock",
+            "Groq",
+            "DeepSeek",
+            "Chamada de ferramentas",
+            "saídas estruturadas",
+            "inferência em lote",
+            "PyTorch",
+            "scikit-learn",
+            "ONNX Runtime Web"
+          ]
+        ],
+        [
+          "Linguagens de programação",
+          [
+            "Python",
+            "Java",
+            "C",
+            "C++"
+          ]
+        ],
+        [
+          "Ferramentas e infraestrutura",
+          [
+            "Docker",
+            "Linux",
+            "Caddy",
+            "AWS (S3, Lightsail)",
+            "Vercel",
+            "Netlify",
+            "Oracle",
+            "GitHub Actions",
+            "Jest",
+            "Playwright",
+            "Sentry",
+            "PostHog",
+            "Git",
+            "ChatGPT",
+            "OpenAI Codex",
+            "Claude Code"
+          ]
+        ],
+        [
+          "Integrações",
+          [
+            "WhatsApp Business API",
+            "Blip",
+            "CliniSYS",
+            "TinTim",
+            "Monday.com",
+            "Mercado Pago",
+            "Asaas",
+            "PayZu",
+            "Meta Conversions API",
+            "Google Ads API"
+          ]
+        ]
+      ]
     }
   }
 }

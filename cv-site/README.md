@@ -2,7 +2,7 @@
 
 Netlify routes the Portuguese homepage, /en and both résumé PDFs through `netlify/functions/career-profile.mjs`. A read-only request to the Career System website-profile function supplies the current public profile. The website never receives the raw database row. The CDN can serve the response for 60 seconds and revalidate for another 30. Check the `X-CV-Source` response header for `knowledge` or `fallback`.
 
-The approved fields include name, headline, summary, city, state, country, English proficiency, public professional links, a johnvitor.com address, the first N jobs, education entries, projects and skills in Knowledge order. Markdown emphasis is rendered as text and strong tags. Website and public PDF use their respective numeric limits; both follow Knowledge order. No phone, street address, arbitrary recruitment address, evidence notes or application records belong in this profile.
+The approved fields include name, headline, summary, city, state, country, English proficiency, public professional links, a johnvitor.com address, the first N jobs, education entries, projects and skills in Knowledge order. Markdown emphasis is rendered as text and strong tags. Website and public PDF use their respective numeric limits; both follow Knowledge order. The website introduction uses a separately configured summary range so editing text cannot move content between sections. Skill and headline arrays reach the renderer intact. No phone, street address, arbitrary recruitment address, evidence notes or application records belong in this profile.
 
 ## Source and fallback
 

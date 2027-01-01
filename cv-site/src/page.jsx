@@ -11,7 +11,7 @@ export function page(cv, en) {
     code = t("en", "br");
   const url = (cv.portfolio || "https://johnvitor.com") + "/" + t("en", "");
   const topics = [
-    ...new Set(cv.skills.flatMap(([, terms]) => terms.split(/, (?![^(]*\))/))),
+    ...new Set(cv.skills.flatMap(([, terms]) => terms)),
   ];
   const highlights = topics.flatMap(topic=>stackIcons.filter(({title})=>title===topic));
   const projects=cv.projects??[];
@@ -22,10 +22,11 @@ export function page(cv, en) {
     seen.add(id);
     return [company,role,dates,items,id,key];
   });
-  const title = cv.name + " — " + cv.role;
+  const role = cv.headline.join(" | ");
+  const title = cv.name + " — " + role;
   const clean = (s) => s.replaceAll("**", "").replaceAll("\n", " ");
-  const description = clean(cv.proof);
-  const photoAlt = cv.name + " — " + cv.role;
+  const description = clean(cv.summary.join("\n"));
+  const photoAlt = cv.name + " — " + role;
   const names = cv.name.split(" ");
   const location = [cv.city, cv.state, cv.country].filter(Boolean).join(", ");
   const rich = (s) =>
@@ -64,12 +65,12 @@ export function page(cv, en) {
         addressCountry: cv.country,
       },
       alternateName: "John Vitor",
-      jobTitle: cv.role,
+      jobTitle: role,
       email: mail,
       image: "https://johnvitor.com/img/me.webp",
       sameAs: [linked, github],
       knowsAbout: topics,
-      description: clean([cv.proof, cv.intro].join(" ")),
+      description: clean([...cv.summary, ...cv.experience_summary].join(" ")),
       url,
     },
   };
@@ -240,7 +241,7 @@ export function page(cv, en) {
                   </span>
                 </h1>
                 <p class="role">
-                  {cv.role.split(" | ").map((part, index) =>
+                  {cv.headline.map((part, index) =>
                     index === 0 ? (
                       part
                     ) : (
@@ -322,7 +323,7 @@ export function page(cv, en) {
               </div>
               <div class="details">
                 <p class="bio">
-                  {cv.proof.split("\n").map((line) => (
+                  {cv.summary.map((line) => (
                     <span class="summary-line">{rich(line)}</span>
                   ))}
                 </p>
@@ -359,7 +360,7 @@ export function page(cv, en) {
                   {links[0][0]}
                   <span>.</span>
                 </h2>
-                {cv.intro && <p>{rich(cv.intro)}</p>}
+                {cv.experience_summary.length > 0 && <p>{rich(cv.experience_summary.join(" "))}</p>}
                 <div class="employers">
                   {jobs.map(([company, , , , id], i) => (
                     <a href={"#" + id}>
@@ -459,7 +460,7 @@ export function page(cv, en) {
                         </svg>
                         {name}
                       </dt>
-                      <dd>{list}</dd>
+                      <dd>{list.join(", ")}</dd>
                     </div>
                   ))}
                 </dl>
@@ -570,4 +571,5 @@ export function page(cv, en) {
     )
   );
 }
+
 

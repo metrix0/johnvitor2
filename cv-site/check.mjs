@@ -45,7 +45,8 @@ try {
       expectedURL,
     );
     assert.equal(await page.locator("link[hreflang]").count(), 3);
-    assert.equal(await page.locator("video,dialog,iframe").count(), 0);
+    // Netlify adds a separate deploy-preview toolbar outside the CV.
+    assert.equal(await page.locator("video,dialog,main iframe,iframe[src*='youtube']").count(), 0);
     if (!(await page.locator("#video").getAttribute("data-youtube")))
       assert.equal(await page.locator(".player").count(), 0);
     assert(

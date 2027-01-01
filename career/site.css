@@ -579,6 +579,60 @@ li::marker {
   color: #984709;
   -webkit-text-fill-color: currentColor;
 }
+.skill-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 22px;
+  list-style: none;
+  margin: clamp(28px, 3vw, 44px) 0 0;
+  padding: 28px 0;
+  border-top: 1px solid #75371550;
+  color: #41200d;
+}
+.skill-highlights li {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0;
+  font: 650 clamp(15px, 1.34vw, 20px)/1.15 var(--display);
+  letter-spacing: -0.025em;
+}
+.skill-highlights svg {
+  width: 1.5em;
+  height: 1.5em;
+  fill: currentColor;
+}
+#skills .skill-highlights + .tools {
+  margin-top: 0;
+}
+@media (max-width: 980px) {
+  .skill-highlights {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 6px;
+    padding: 24px 0;
+  }
+  .skill-highlights li {
+    justify-content: center;
+  }
+}
+@media (max-width: 620px) {
+  .skill-highlights li {
+    flex-direction: column;
+    font-size: clamp(12px, 3.3vw, 15px);
+  }
+  .skill-highlights svg {
+    height: 24px;
+    width: 24px;
+  }
+}
+@media print {
+  .skill-highlights {
+    display: none;
+  }
+}
 .tools {
   display: grid;
   grid-template-columns: repeat(6, 1fr);

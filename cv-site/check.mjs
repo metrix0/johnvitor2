@@ -103,6 +103,11 @@ try {
     );
     assert.equal(await page.locator(".stack, .ai-tools").count(), 0);
     assert.equal(await page.locator(".hero + #experience").count(), 1);
+    const highlights = page.locator("#skills .skill-highlights li");
+    assert.deepEqual(
+      (await highlights.allTextContents()).map((s) => s.trim()),
+      ["TypeScript", "React", "Next.js", "Node.js", "PostgreSQL", "OpenAI API"],
+    );
     const skills = await page.locator("#skills .tools").textContent();
     for (const name of [
       "ChatGPT",
@@ -131,7 +136,7 @@ try {
       const clipped = await page.evaluate(() =>
         [
           ...document.querySelectorAll(
-            "h1,h2,h3,.caption,.actions,.channels,.address,header",
+            "h1,h2,h3,.skill-highlights,.skill-highlights li,.caption,.actions,.channels,.address,header",
           ),
         ]
           .filter((el) => el.scrollWidth > el.clientWidth + 2)

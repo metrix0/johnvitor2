@@ -4,7 +4,7 @@ import { h } from "preact";
 import render from "preact-render-to-string";
 import { videoId } from "./video.mjs";
 import videos from "./video.json";
-import { siGithub } from "./logos.mjs";
+import { siGithub, stackIcons } from "./logos.mjs";
 export function page(cv, en) {
   const t = (english, pt) => (en ? english : pt);
   const lang = t("en", "pt-BR"),
@@ -13,6 +13,7 @@ export function page(cv, en) {
   const topics = [
     ...new Set(cv.skills.flatMap(([, terms]) => terms.split(/, (?![^(]*\))/))),
   ];
+  const highlights = stackIcons.filter(({ title }) => topics.includes(title));
   const title = cv.name + " — " + cv.role;
   const clean = (s) => s.replaceAll("**", "").replaceAll("\n", " ");
   const description = clean(cv.proof);
@@ -404,6 +405,29 @@ export function page(cv, en) {
                   {links[1][0]}
                   <span>.</span>
                 </h2>
+                {highlights.length > 0 && (
+                  <ul
+                    class="skill-highlights"
+                    aria-label={t(
+                      "Core technologies",
+                      "Tecnologias principais",
+                    )}
+                    data-reveal
+                  >
+                    {highlights.map(({ title, path }) => (
+                      <li>
+                        <svg
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                          fill-rule="evenodd"
+                        >
+                          <path d={path} />
+                        </svg>
+                        {title}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <dl class="tools">
                   {cv.skills.map(([name, list], i) => (
                     <div data-reveal>

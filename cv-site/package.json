@@ -11,7 +11,6 @@
   "devDependencies": {
     "@fontsource-variable/syne": "6.0.1",
     "@fontsource/poppins": "6.0.0",
-    "@lobehub/icons-static-svg": "1.107.0",
     "astro": "7.5.8",
     "prettier": "3.10.3",
     "simple-icons": "16.42.0"

@@ -101,17 +101,18 @@ try {
         .locator(".poster img")
         .evaluate((el) => el.complete && el.naturalWidth > 0),
     );
-    assert.deepEqual(
-      (await page.locator(".ai-tools > div").allTextContents()).map((s) =>
-        s.trim(),
-      ),
-      ["ChatGPT", "OpenAI Codex", "Claude Code"],
-    );
-    assert.match(
-      await page.locator(".stack .wrap").textContent(),
-      /OpenAI API/,
-    );
-    assert.match(await page.locator(".tools").textContent(), /Supabase/);
+    assert.equal(await page.locator(".stack, .ai-tools").count(), 0);
+    assert.equal(await page.locator(".hero + #experience").count(), 1);
+    const skills = await page.locator("#skills .tools").textContent();
+    for (const name of [
+      "ChatGPT",
+      "OpenAI Codex",
+      "Claude Code",
+      "OpenAI API",
+      "Supabase",
+      "TypeScript",
+    ])
+      assert(skills.includes(name));
     for (const width of [
       1920, 1536, 1440, 1280, 1081, 1024, 941, 940, 820, 801, 800, 760, 561,
       560, 430, 390, 360, 320,
@@ -130,7 +131,7 @@ try {
       const clipped = await page.evaluate(() =>
         [
           ...document.querySelectorAll(
-            "h1,h2,h3,.caption,.actions,.channels,.stack .wrap,.ai-tools,.address,header",
+            "h1,h2,h3,.caption,.actions,.channels,.address,header",
           ),
         ]
           .filter((el) => el.scrollWidth > el.clientWidth + 2)
@@ -201,8 +202,11 @@ try {
   for (const path of ["/", "/en"]) {
     await zoom.goto(base + path);
     await zoom.evaluate(() => document.fonts.ready);
-    const stack = await zoom.locator(".stack").boundingBox();
-    assert(stack.y + stack.height <= 776, "stack should be in view at 125%");
+    const actions = await zoom.locator(".actions").boundingBox();
+    assert(
+      actions.y + actions.height <= 776,
+      "actions should be in view at 125%",
+    );
     assert(!(await zoom.locator(".role i").isVisible()));
     assert.equal(
       await zoom.evaluate(() => document.documentElement.scrollWidth),

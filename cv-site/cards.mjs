@@ -18,7 +18,7 @@ try {
     await page.goto(base + path);
     await page.addStyleTag({
       content: `
-    header, .actions, .caption, .player, .stack, section, footer, .skip{display:none}
+    header, .actions, .caption, .player, section, footer, .skip{display:none}
     .hero{padding:0;height:630px;width:1072px}
     .bio{font-size:19px;margin:1.2em 0}
     h1{font-size:89px}

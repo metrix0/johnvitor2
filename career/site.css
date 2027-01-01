@@ -121,8 +121,6 @@ footer,
 .channels a,
 .address,
 .address button,
-.stack .wrap,
-.stack .wrap > div,
 .employers a {
   display: flex;
   align-items: center;
@@ -219,6 +217,7 @@ main {
     radial-gradient(ellipse at 24% 53%, #7e390e8c, transparent 47%),
     linear-gradient(#0e06045c, #0e0604cd), url(grain.svg),
     radial-gradient(ellipse at 68% 44%, #2c1e16, transparent 50%), #0a0503;
+  border-bottom: 1px solid var(--line);
 }
 .light {
   position: absolute;
@@ -465,92 +464,6 @@ h1 > span {
   color: var(--gold);
   text-decoration: underline;
 }
-.stack {
-  border-block: 1px solid var(--line);
-  background: linear-gradient(90deg, #1b0e0880, #37201365, #1b0e0880);
-}
-.ai-tools,
-.ai-tools > div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.ai-tools {
-  gap: clamp(25px, 3vw, 48px);
-  color: var(--fg);
-  padding: 0 0 clamp(18px, 2.7vh, 26px);
-  font-size: 0.9rem;
-}
-.ai-tools > span {
-  color: var(--muted);
-  text-transform: uppercase;
-  font-size: 0.69rem;
-  letter-spacing: 0.12em;
-}
-.ai-tools > div {
-  gap: 8px;
-}
-.stack .ai-tools svg {
-  height: 1.35em;
-  width: 1.35em;
-  fill: currentColor;
-  color: var(--gold);
-}
-@media (max-width: 940px) {
-  .ai-tools {
-    gap: 20px;
-    font-size: 0.84rem;
-  }
-}
-@media (max-width: 800px) {
-  .ai-tools {
-    width: 94%;
-    margin: auto;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px 6px;
-    font-size: 0.79rem;
-    padding-block: 16px 24px;
-    border-top: 1px solid var(--line);
-  }
-  .ai-tools > span {
-    grid-column: 1/-1;
-    text-align: center;
-    font-size: 0.6rem;
-  }
-  .ai-tools > div {
-    flex-direction: column;
-    gap: 6px;
-    font: 650 0.81rem/1.1 var(--display);
-  }
-  .stack .ai-tools svg {
-    width: 24px;
-    height: 24px;
-  }
-}
-@media (max-width: 370px) {
-  .ai-tools > div {
-    font-size: 0.725rem;
-  }
-}
-.stack .wrap {
-  justify-content: space-between;
-  gap: 18px;
-  padding-block: clamp(22px, 3.25vh, 32px);
-}
-.stack .wrap > div {
-  gap: 0.6em;
-  font: 650 clamp(15px, 1.34vw, 20px)/1.1 var(--display);
-  letter-spacing: -0.025em;
-  color: #e0d1c4;
-}
-.stack svg {
-  fill: currentColor;
-  color: #e2b887;
-  width: 1.5em;
-  height: 1.5em;
-}
-
 .history,
 #education {
   display: grid;
@@ -817,15 +730,6 @@ button.copied {
   .caption a:hover .icon {
     transform: translate(3px, -3px);
   }
-  .stack .wrap > div:hover svg {
-    transform: translateY(-4px) rotate(-6deg);
-    color: #ffdca7;
-  }
-  .stack svg {
-    transition:
-      transform 0.4s var(--ease),
-      color 0.3s;
-  }
 }
 button:active,
 .actions a:active {
@@ -850,9 +754,6 @@ button:active,
     padding: 0 19px;
     min-height: 51px;
     gap: 12px;
-  }
-  .stack .wrap > div {
-    font-size: 15px;
   }
   .caption {
     font-size: 0.78rem;
@@ -908,14 +809,6 @@ button:active,
   .hero {
     grid-template-columns: 46% 49%;
     column-gap: 5%;
-  }
-  .stack .wrap {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    row-gap: 26px;
-  }
-  .stack .wrap > div {
-    justify-content: center;
   }
   .history,
   #education {
@@ -1090,19 +983,6 @@ button:active,
     padding: 0 8px;
     gap: 8px;
   }
-  .stack .wrap {
-    column-gap: 6px;
-    width: 94%;
-  }
-  .stack .wrap > div {
-    flex-direction: column;
-    gap: 10px;
-    font-size: 0.81rem;
-  }
-  .stack svg {
-    width: 24px;
-    height: 24px;
-  }
   .history,
   #skills,
   #education,
@@ -1266,7 +1146,6 @@ button:active,
   .light,
   .media,
   .actions,
-  .stack,
   header,
   footer,
   .channels,

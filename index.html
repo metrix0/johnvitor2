@@ -45,9 +45,10 @@
     />
     <script>
       try {
+        const reload = performance.getEntriesByType("navigation")[0]?.type === "reload";
         if (
           !location.hash &&
-          !sessionStorage.getItem("cv-visited") &&
+          (reload || !sessionStorage.getItem("cv-visited")) &&
           matchMedia("(prefers-reduced-motion: no-preference)").matches
         ) {
           sessionStorage.setItem("cv-visited", "1");
@@ -137,19 +138,8 @@
         <a href="/" lang="pt-BR" hreflang="pt-BR" aria-current="page" aria-label="Português">PT</a><span>/</span
         ><a href="/en" lang="en" hreflang="en" aria-label="English">EN</a>
       </div>
-      <a
-        class="network"
-        href="https://www.linkedin.com/in/john-vitor/"
-        target="_blank"
-        rel="noopener"
-        data-track="linkedin"
-        ><svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M2 2h20v20H2zM5 10v9h3v-9zm0-5v3h3V5zm5 5v9h3v-5c0-2.4 3.2-2.5 3.2 0v5H19v-5.6c0-4-4-4.6-6-2.5V10z"
-            fill="currentColor"
-            fill-rule="evenodd"
-          ></path></svg
-        >LinkedIn<svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg
+      <a class="network" href="/cvbr.pdf" target="_blank" rel="noopener" data-track="resume"
+        >Abrir currículo<svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg
       ></a>
       <button class="toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" hidden>
         <span></span><span></span>
@@ -271,9 +261,14 @@
         </div>
         <div class="jobs">
           <article id="imenu" data-reveal>
-            <div class="date">2025 – Atual</div>
-            <h3>iMenu</h3>
-            <p class="position">Fundador e líder técnico</p>
+            <div class="work-art">
+              <div class="work-title">
+                <div class="date">2025 – Atual</div>
+                <h3>iMenu</h3>
+                <p class="position">Fundador e líder técnico</p>
+              </div>
+              <img loading="lazy" src="/career/imenu.svg" width="320" height="260" alt="" />
+            </div>
             <p class="impact">
               Em dezembro de 2026, o iMenu registrou mais de <strong>23 mil</strong> pedidos concluídos, que
               somaram mais de <strong>R$ 1 milhão</strong>.
@@ -288,11 +283,20 @@
                 comunicação.
               </li>
             </ul>
+            <div class="technologies">
+              <span>Next.js</span><span>React</span><span>TypeScript</span><span>PostgreSQL</span
+              ><span>APIs de pagamento</span>
+            </div>
           </article>
           <article id="engravida" data-reveal>
-            <div class="date">2026–atual</div>
-            <h3>Clínicas Engravida</h3>
-            <p class="position">Desenvolvedor Full-Stack (Estágio)</p>
+            <div class="work-art">
+              <div class="work-title">
+                <div class="date">2026–atual</div>
+                <h3>Clínicas Engravida</h3>
+                <p class="position">Desenvolvedor Full-Stack (Estágio)</p>
+              </div>
+              <img loading="lazy" src="/career/engravida.svg" width="320" height="260" alt="" />
+            </div>
             <p class="impact">
               Desenvolvi e publiquei uma plataforma com Next.js e Supabase que gera economia de mais de
               <strong>R$ 200 mil</strong> por ano nas operações das clínicas.
@@ -309,9 +313,14 @@
             </ul>
           </article>
           <article id="medialaunch" data-reveal>
-            <div class="date">2023–2025</div>
-            <h3>MediaLaunch</h3>
-            <p class="position">Desenvolvedor Full-Stack</p>
+            <div class="work-art">
+              <div class="work-title">
+                <div class="date">2023–2025</div>
+                <h3>MediaLaunch</h3>
+                <p class="position">Desenvolvedor Full-Stack</p>
+              </div>
+              <img loading="lazy" src="/career/medialaunch.svg" width="320" height="260" alt="" />
+            </div>
             <p class="impact">
               Desenvolvi e mantive <strong>mais de 20</strong> aplicações web que movimentam mais de
               <strong>R$ 2 milhões</strong> por mês.
@@ -399,7 +408,10 @@
         <div class="light" aria-hidden="true"></div>
         <div class="wrap" data-reveal>
           <div class="availability"><i></i>Busco vaga em tempo integral</div>
-          <h2>Vamos conversar<span>?</span></h2>
+          <h2>Currículo e contato<span>.</span></h2>
+          <a class="primary final-resume" href="/cvbr.pdf" target="_blank" rel="noopener" data-track="resume"
+            >Abrir currículo<svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg
+          ></a>
           <div class="address">
             <span>ctt@johnvitor.com</span
             ><button type="button" hidden data-copy="ctt@johnvitor.com" aria-label="Copiar e-mail">
@@ -416,9 +428,6 @@
             ></a>
             <a href="https://github.com/metrix0" target="_blank" rel="noopener" data-track="github"
               >GitHub<svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg
-            ></a>
-            <a href="/cvbr.pdf" target="_blank" rel="noopener" data-track="resume"
-              >Currículo<svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg
             ></a>
           </div>
         </div>

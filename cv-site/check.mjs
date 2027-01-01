@@ -35,11 +35,28 @@ try {
         .count(),
       0,
     );
-    assert.equal(
-      await page.locator(".primary").innerText(),
-      code === "en" ? "View résumé" : "Abrir currículo",
-    );
+    const resumeLinks = page.locator('[data-track="resume"]');
+    assert.equal(await resumeLinks.count(), 3);
+    for (const link of await resumeLinks.all()) {
+      assert.equal(
+        (await link.innerText()).trim(),
+        code === "en" ? "View résumé" : "Abrir currículo",
+      );
+      assert.equal(await link.getAttribute("href"), "/cv" + code + ".pdf");
+      assert.equal(await link.getAttribute("target"), "_blank");
+    }
+    for (const img of await page.locator(".work-art img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await img.evaluate((el) => el.decode());
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
     assert.equal(await page.locator(".curtain").isVisible(), false);
+    assert.equal(
+      await page
+        .locator(".portrait")
+        .evaluate((el) => el.style.getPropertyValue("--glint")),
+      "",
+    );
     assert.equal(await page.locator("meta[name=description]").count(), 1);
     assert.equal(await page.locator(".jobs article").count(), 3);
     const expectedURL = "https://johnvitor.com" + path;
@@ -161,6 +178,38 @@ try {
   await animated
     .locator(".curtain")
     .waitFor({ state: "hidden", timeout: 3000 });
+  assert.equal(
+    await animated
+      .locator(".curtain b")
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationDelay),
+    "0.24s",
+  );
+  const glint = () =>
+    animated
+      .locator(".portrait")
+      .evaluate((el) => el.style.getPropertyValue("--glint"));
+  await animated.mouse.move(110, 310);
+  await animated.waitForFunction(
+    () =>
+      parseFloat(
+        document.querySelector(".portrait").style.getPropertyValue("--glint"),
+      ) > 75,
+  );
+  const start = await glint();
+  await animated.mouse.move(600, 310);
+  await animated.waitForFunction(
+    (old) =>
+      document.querySelector(".portrait").style.getPropertyValue("--glint") !==
+      old,
+    start,
+  );
+  await animated.locator("#engravida").scrollIntoViewIfNeeded();
+  await animated.waitForFunction(() =>
+    document
+      .querySelector("#engravida .work-art")
+      .style.getPropertyValue("--glint"),
+  );
   await animated.goto(base + "/en");
   assert.equal(await animated.locator("html.opening").count(), 0);
   assert(await plain.locator(".resume").getAttribute("href"));

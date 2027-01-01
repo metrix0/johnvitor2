@@ -36,8 +36,8 @@ const localizations = (source, locale) => {
     return locale === "en" || neutral ? value : undefined;
   }
   function find(section, field, pattern) {
-    const list = rows(source[section]);
-    const index = list.findIndex((r) => pattern.test(r[field]));
+    const list = Array.isArray(source[section]) ? source[section] : [];
+    const index = list.findIndex((r) => pattern.test(r?.[field]));
     const row = list[index];
     if (!row) return {};
     const ref = row.cv_id || section + ":" + index;
@@ -45,14 +45,15 @@ const localizations = (source, locale) => {
     if (Array.isArray(order) && !order.includes(ref)) return { hidden: true };
     const read = (key, neutral = false) =>
       local(section + "." + ref + "." + key, row[key], neutral);
-    return { read, row };
+    return { read, row, path: section + "." + index };
   }
   return { local, find, visible, prefs };
 };
 
-export function publicProfile(source, locale, base) {
+export function publicProfile(source, locale, base, used = new Set()) {
   const en = locale === "en";
   const cv = structuredClone(base);
+  // Tags describe the next refresh, including source text with reviewed short edits.
   const { local, find, visible, prefs } = localizations(source, locale);
   const role = text(
     local("background.headline", source.background?.headline),
@@ -60,12 +61,14 @@ export function publicProfile(source, locale, base) {
   )
     .split("|")[0]
     .trim();
+  if (role) used.add("background.headline");
   cv.role = visible("background.headline")
     ? role || cv.role
     : en
       ? "Software Developer"
       : "Desenvolvedor de software";
   const summary = text(local("background.en", source.background?.en));
+  if (summary) used.add("background.en");
   // Use the shorter first-person edit only while the matching source wording is unchanged.
   if (!visible("background.en")) cv.intro = "";
   else if (summary && fingerprint(summary) !== (en ? "20beb326" : "82a70217"))
@@ -76,24 +79,32 @@ export function publicProfile(source, locale, base) {
       local("languages.english", source.languages?.english),
       55,
     );
+    if (english) used.add("languages.english");
     if (english)
       cv.languages = english.replace(
         /^Fluent English \(self-reported\)$/,
         "Fluent in English",
       );
   }
-  const country = text(source.location?.country, 48);
+  const country =
+    visible("location.country") && text(source.location?.country, 48);
+  if (country && en) used.add("location.country");
   if (country && en) cv.country = country;
   if (!visible("location.country")) cv.country = "";
   const imenu = find("projects", "name", /^imenu$/i);
   if (imenu.read) {
     const stack = strings(imenu.read("stack", true))
+      .slice(0, 9)
       .map((x) => text(x, 45))
       .filter(Boolean);
+    if (stack.length) {
+      used.add(imenu.path + ".name");
+      used.add(imenu.path + ".stack");
+    }
     cv.productStack = stack.map((s) =>
       !en && s === "Payment APIs" ? "APIs de pagamento" : s,
     );
-  }
+  } else if (imenu.hidden) cv.productStack = [];
   const jobs = [
     [/^(?:Clínicas )?Engravida$/i, en ? "559b15b0" : "285a3266"],
     [/^MediaLaunch$/i, en ? "9efe439e" : "6c936f6f"],
@@ -101,28 +112,38 @@ export function publicProfile(source, locale, base) {
   cv.jobs = cv.jobs.flatMap((entry, i) => {
     if (i === 0) return [entry]; // Founder role & metrics are CV-confirmed, absent from employment_history.
     const [pattern, edited] = jobs[i - 1];
-    const { hidden, read, row } = find(
+    const { hidden, read, row, path } = find(
       "employment_history",
       "employer",
       pattern,
     );
     if (hidden) return [];
     if (read) {
-      entry[0] = text(read("employer", true), 65) || entry[0];
-      entry[1] = text(read("role"), 80) || entry[1];
-      entry[2] =
-        text(read("period", /^\d{4}\s*[–-]\s*\d{4}$/.test(row.period)), 40) ||
-        entry[2];
+      const fields = [
+        ["employer", text(read("employer", true), 65)],
+        ["role", text(read("role"), 80)],
+        [
+          "period",
+          text(read("period", /^\d{4}\s*[–-]\s*\d{4}$/.test(row.period)), 40),
+        ],
+      ];
+      fields.forEach(([key, value], j) => {
+        if (value) {
+          entry[j] = value;
+          used.add(path + "." + key);
+        }
+      });
       const bullets = strings(read("responsibilities"))
         .map((x) => text(x, 360))
         .filter(Boolean);
+      if (bullets.length) used.add(path + ".responsibilities");
       if (bullets.length && fingerprint(bullets) !== edited)
         entry[3] = bullets.slice(0, 4);
     }
     return [entry];
   });
   cv.education = cv.education.flatMap((entry, i) => {
-    const { read, hidden } = find(
+    const { read, hidden, path } = find(
       "education_history",
       "institution",
       i === 0 ? /UNESP/i : /ETEC/i,
@@ -136,7 +157,12 @@ export function publicProfile(source, locale, base) {
         const label =
           i === 0 ? (en ? "Expected " : "Previsão de conclusão em ") : "";
         const end = period.match(/\d{4}$/)?.[0];
-        if (end) entry[1] = kind + degree + " · " + label + end;
+        if (end) {
+          entry[1] = kind + degree + " · " + label + end;
+          used.add(path + ".course");
+          used.add(path + ".period");
+          used.add(path + ".institution");
+        }
       }
     }
     return [entry];
@@ -156,18 +182,37 @@ export function publicProfile(source, locale, base) {
     ["programming_languages"],
   ];
   cv.skills = groups.flatMap((keys, i) => {
-    const terms = keys
-      .flatMap((k) =>
-        strings(source.skills?.[k]).filter(
-          (item) => !allowed || allowed.has(k + ":" + item),
-        ),
-      )
-      .map((x) => text(x, 48))
-      .filter((x) => x && (en || !/^AI |^LLM /.test(x)));
+    const terms = [];
+    for (const k of keys) {
+      const items = source.skills?.[k];
+      if (!Array.isArray(items)) continue;
+      items.forEach((item, index) => {
+        const term = text(item, 48);
+        if (
+          !term ||
+          terms.length >= 9 ||
+          terms.includes(term) ||
+          (allowed && !allowed.has(k + ":" + item)) ||
+          (!en && /^AI |^LLM /.test(term))
+        )
+          return;
+        used.add("skills." + k + "." + index);
+        terms.push(term);
+      });
+    }
     const label =
       cv.skills[i]?.[0] || (en ? "Programming languages" : "Linguagens");
     if (!terms.length) return !allowed && cv.skills[i] ? [cv.skills[i]] : [];
-    return [[label, [...new Set(terms)].slice(0, 9).join(", ")]];
+    return [[label, terms.join(", ")]];
   });
   return cv;
+}
+
+// The Knowledge dashboard uses this same projection, without any public copy or secrets.
+// Keep this file identical to carreer-system/lib/website-knowledge.mjs.
+export function websiteUsedPaths(source) {
+  const used = new Set();
+  const shape = { jobs: [[], [], []], education: [[], []], skills: [] };
+  for (const locale of ["en", "pt"]) publicProfile(source, locale, shape, used);
+  return used;
 }

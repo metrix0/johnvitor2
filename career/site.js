@@ -198,8 +198,46 @@
       if (e.key === "Escape" && !reset.hidden) restore();
     });
   }
+  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+  // Read visible surface positions once per frame, then move the highlights.
+  const surfaces = [
+    ...document.querySelectorAll(".work-art,.portrait,.primary,.hero h1>span"),
+  ];
+  let raf = 0;
+  function reflect(x = null) {
+    if (!motion.matches) return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const changes = [];
+      for (const surface of surfaces) {
+        const box = surface.getBoundingClientRect();
+        if (box.bottom < 0 || box.top > innerHeight) continue;
+        const progress = (innerHeight - box.top) / (innerHeight + box.height);
+        const offset =
+          x === null
+            ? progress
+            : 0.25 * progress + (0.75 * (x - box.left)) / box.width;
+        changes.push([
+          surface,
+          Math.round(100 * Math.max(0, Math.min(1, offset))),
+        ]);
+      }
+      changes.forEach(([surface, offset]) =>
+        surface.style.setProperty("--glint", 100 - offset + "%"),
+      );
+    });
+  }
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (event.pointerType === "mouse") reflect(event.clientX);
+    },
+    { passive: true },
+  );
+  window.addEventListener("scroll", () => reflect(), { passive: true });
+  window.addEventListener("resize", () => reflect(), { passive: true });
+  reflect();
   if ("IntersectionObserver" in window) {
-    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
     const appear = new IntersectionObserver((entries) => {
       for (const item of entries) {
         if (!item.isIntersecting) continue;

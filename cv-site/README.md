@@ -14,6 +14,10 @@ Use Node 24 and pnpm 11 in this directory. Run `pnpm install --frozen-lockfile`.
 - Check the diff of `src/content.json` before publication. Only publish facts approved for the public site. The public snapshot is shared by the site and PDFs. If the source is unavailable, a normal build keeps the last snapshot. A required refresh reports failure.
 - Run `pnpm run build`. If an owner session is set the prebuild refreshes the snapshot. Regenerate both PDFs with `python resumes.py` using ReportLab. Verify page fit and selectable text, regenerate social cards, and commit the snapshot and generated files. Live changes require a new deployment.
 
+### Website badges in Knowledge
+
+`websiteUsedPaths()` runs the same projection in both languages to label fields used on the next refresh. Keep `knowledge.mjs` and Career System's `lib/website-knowledge.mjs` identical when changing this mapping. The badges indicate source usage, including reviewed edits. They do not confirm a deployment.
+
 ### Optional video
 
 Both entries in `src/video.json` are empty by default, leaving a 16:9 photograph with no player or YouTube request. To activate a locale, enter its YouTube watch or share URL and rebuild. With JavaScript, a click replaces the portrait with the embedded player. Unavailable embeds restore the portrait and expose a direct link. Without JavaScript the poster links directly to YouTube.

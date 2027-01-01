@@ -19,6 +19,7 @@ const socialImage='https://johnvitor.com/career/share-'+code+'.jpg';
 const companyId=(name:string)=>name==='iMenu'?'imenu':name==='MediaLaunch'?'medialaunch':'engravida';
 const mail="ctt@johnvitor.com";
 const copyText=t('Copy email','Copiar e-mail');
+const resumeText=t('View résumé','Abrir currículo');
 const pdf="/cv"+code+".pdf";
 const github="https://github.com/metrix0", linked="https://www.linkedin.com/in/john-vitor/";
 const links=[[t("Experience","Experiência"),"experience"],[t("Skills","Competências"),"skills"],[t("Education","Formação"),"education"],[t("Contact","Contato"),"contact"]];
@@ -66,7 +67,8 @@ const icons=[
 <link rel="preload" href="/career/fonts/syne-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
 <script is:inline>
   try {
-    if (!location.hash && !sessionStorage.getItem('cv-visited') && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    if (!location.hash && (reload || !sessionStorage.getItem('cv-visited')) && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       sessionStorage.setItem('cv-visited','1');
       document.documentElement.classList.add('opening');
     }
@@ -87,7 +89,7 @@ const icons=[
  <a href="#top" class="brand" aria-label="John Vitor">JOHN<br/>VITOR<span>.</span></a>
  <nav id="menu" aria-label={t('Main','Principal')}>{links.map(([name,id])=><a href={'#'+id}>{name}</a>)}</nav>
  <div class="locales"><a href="/" lang="pt-BR" hreflang="pt-BR" aria-current={!en?'page':undefined} aria-label="Português">PT</a><span>/</span><a href="/en" lang="en" hreflang="en" aria-current={en?'page':undefined} aria-label="English">EN</a></div>
- <a class="network" href={linked} target="_blank" rel="noopener" data-track="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h20v20H2zM5 10v9h3v-9zm0-5v3h3V5zm5 5v9h3v-5c0-2.4 3.2-2.5 3.2 0v5H19v-5.6c0-4-4-4.6-6-2.5V10z" fill="currentColor" fill-rule="evenodd"/></svg>LinkedIn<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+ <a class="network" href={pdf} target="_blank" rel="noopener" data-track="resume">{resumeText}<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
  <button class="toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" hidden><span></span><span></span></button>
 </header>
 <main id="main">
@@ -120,7 +122,7 @@ const icons=[
  <div class="details">
   <p class="bio">{summaryParts.map((part,i)=>part==="iMenu"?<a href="#imenu">{part}</a>:i%2?<strong>{part}</strong>:part)}</p>
   <div class="actions">
-   <a class="primary resume" href={pdf} target="_blank" rel="noopener" data-track="resume">{t('View résumé','Abrir currículo')}<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+   <a class="primary resume" href={pdf} target="_blank" rel="noopener" data-track="resume">{resumeText}<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
    <button type="button" class="copy" data-copy={mail} hidden>{copyText}<svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
    <noscript><span>{mail}</span></noscript>
   </div>
@@ -135,11 +137,17 @@ const icons=[
  </div>
  <div class="jobs">{cv.jobs.map(([company,role,dates,items])=>
   <article id={companyId(company)} data-reveal>
-   <div class="date">{dates}</div>
-   <h3>{company}</h3>
-   <p class="position">{role}</p>
+   <div class="work-art">
+    <div class="work-title">
+     <div class="date">{dates}</div>
+     <h3>{company}</h3>
+     <p class="position">{role}</p>
+    </div>
+    <img loading="lazy" src={'/career/'+companyId(company)+'.svg'} width="320" height="260" alt=""/>
+   </div>
    <p class="impact">{items[0].split(metrics).map((part,i)=>i%2?<strong>{part}</strong>:part)}</p>
    <ul>{items.slice(1).map(item=><li>{item}</li>)}</ul>
+   {companyId(company)==='imenu'&&cv.productStack.length>0&&<div class="technologies">{cv.productStack.map(tool=><span>{tool}</span>)}</div>}
   </article>)}</div>
 </section>
 <section id="skills">
@@ -160,12 +168,12 @@ const icons=[
  <div class="light" aria-hidden="true"></div>
  <div class="wrap" data-reveal>
   <div class="availability"><i></i>{cv.availability}</div>
-  <h2>{t('Let’s talk','Vamos conversar')}<span>?</span></h2>
+  <h2>{t('Résumé & contact','Currículo e contato')}<span>.</span></h2>
+  <a class="primary final-resume" href={pdf} target="_blank" rel="noopener" data-track="resume">{resumeText}<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
   <div class="address"><span>{mail}</span><button type="button" hidden data-copy={mail} aria-label={copyText}><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button></div>
   <div class="channels">
    <a href={linked} target="_blank" rel="noopener" data-track="linkedin">LinkedIn<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
    <a href={github} target="_blank" rel="noopener" data-track="github">GitHub<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-   <a href={pdf} target="_blank" rel="noopener" data-track="resume">{t('Résumé','Currículo')}<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
  </div>
 </section>

@@ -31,17 +31,17 @@ def build(locale,cv):
         nonlocal y
         for line in simpleSplit(text,'Helvetica',11.25,w-2*left-indent):
             draw(line,left+indent,y)
-            y-=16
-        y-=4
+            y-=14.6
+        y-=3
 
     def section(title):
         nonlocal y
-        y-=13
+        y-=9
         draw(title.upper(),left,y,11,True,accent)
         pdf.setStrokeColor('#D5C8BB')
         pdf.setLineWidth(.65)
         pdf.line(left,y-6,right,y-6)
-        y-=24
+        y-=21
 
     draw('João Almeida',left,y,26,True)
     y-=23
@@ -57,7 +57,7 @@ def build(locale,cv):
         x+=length+17
     y-=16
     section('Profile' if en else 'Perfil')
-    para(cv['intro'])
+    para(' '.join([cv['proof'], cv['intro']]))
     section('Experience' if en else 'Experiência profissional')
     for company,role,dates,items in cv['jobs']:
         draw(company+'  /  '+role,left,y,11.3,True)
@@ -66,11 +66,11 @@ def build(locale,cv):
         for item in items:
             draw('-',left,y)
             para(item,11)
-        y-=8
+        y-=5
     section('Technical skills' if en else 'Competências técnicas')
     for name,skills in cv['skills']:
         draw(name,left,y,10.4,True)
-        para(skills,103)
+        para(skills,139)
     section('Education' if en else 'Formação')
     for name,degree in cv['education']:
         draw(name,left,y,10.6,True)

@@ -128,7 +128,7 @@ nav,
 .stack,
 .stack div,
 .case-links,
-dialog form {
+.video-tools {
   display: flex;
   align-items: center;
 }
@@ -254,6 +254,7 @@ h1 {
   margin-inline: 3px;
 }
 .bio {
+  text-wrap: pretty;
   max-width: 50ch;
   margin: 26px 0 30px;
   font-size: clamp(16px, 1.35vw, 18px);
@@ -262,6 +263,17 @@ h1 {
   letter-spacing: -0.012em;
 }
 strong,
+.bio .summary {
+  text-wrap: pretty;
+  margin-top: 0.6em;
+  color: var(--muted);
+  font-size: 0.91em;
+}
+.tech {
+  font-size: 0.93rem;
+  color: var(--gold);
+  margin-top: 1.1rem;
+}
 .bio a {
   font-weight: 600;
   color: var(--fg);
@@ -313,10 +325,14 @@ strong,
 .copy[hidden] {
   display: none;
 }
-.portrait {
-  position: relative;
+.media {
   grid-column: 1;
   grid-row: 1;
+  position: relative;
+  min-width: 0;
+}
+.portrait {
+  position: relative;
   aspect-ratio: 0.93;
   isolation: isolate;
 }
@@ -342,6 +358,9 @@ strong,
   border-color: #da9d580d;
 }
 .poster {
+  text-align: left;
+  width: 100%;
+  height: 100%;
   display: block;
   position: absolute;
   inset: 0;
@@ -378,8 +397,12 @@ strong,
 .poster img {
   background: linear-gradient(177deg, #10151e, #02060b 55%, #0a1425 75%);
 }
+.portrait[data-youtube=""] .poster:after {
+  background: linear-gradient(180deg, transparent 75%, #12080070);
+}
 .poster:after {
   content: "";
+  pointer-events: none;
   background:
     linear-gradient(0deg, #0e0604f5 0%, #0e06047d 18%, transparent 46%),
     linear-gradient(130deg, #b5600d20, transparent 52%);
@@ -387,10 +410,15 @@ strong,
 }
 .player {
   position: absolute;
+  height: 100%;
+  align-items: center;
   bottom: 0;
   left: 0;
   width: 100%;
-  padding: 7%;
+  padding: 0 7% 7%;
+  justify-content: flex-start;
+  align-content: end;
+  flex-wrap: wrap;
   gap: 16px;
   z-index: 1;
   color: var(--fg);
@@ -571,35 +599,45 @@ footer {
 footer a:first-child {
   margin-right: auto;
 }
-dialog {
-  border: 1px solid #997444;
-  background: #170c08;
-  border-radius: 22px;
-  padding: 0;
-  width: min(92vw, 70vh, 700px);
-  max-height: 95vh;
-  color: var(--fg);
+.media [hidden] {
+  display: none;
 }
-dialog::backdrop {
-  background: #070302df;
-}
-dialog form {
-  padding: 8px 18px;
-  justify-content: space-between;
-}
-dialog form button {
-  width: 44px;
-  font-size: 28px;
-}
-video {
+.embed,
+.embed iframe {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  display: block;
-  background: var(--bg);
+  height: 100%;
+  background: #0b0604;
+  border-radius: 24px;
+  border: 0;
+  object-fit: contain;
+}
+.video-tools {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--gold);
+}
+.video-tools button {
+  min-height: 44px;
+}
+.video-status:not(:empty) {
+  color: var(--muted);
+  line-height: 44px;
+}
+.video-status a {
+  text-decoration: underline;
+}
+.player:focus-visible {
+  outline-offset: -7px;
+  border-radius: 24px;
 }
 details {
-  padding: 14px 20px;
+  padding: 10px 0;
   font-size: 14px;
 }
 details p {
@@ -720,7 +758,10 @@ details p {
     margin-top: 4px;
   }
   .portrait {
-    aspect-ratio: 1.22;
+    aspect-ratio: 1.1;
+    min-height: 210px;
+  }
+  .media {
     width: 100%;
     max-width: 520px;
     align-self: center;
@@ -990,7 +1031,7 @@ details p {
     background: none;
   }
   header,
-  .portrait,
+  .media,
   .actions,
   .copy,
   .stack,

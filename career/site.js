@@ -1,8 +1,6 @@
 (() => {
   const lang = document.documentElement.lang;
   const en = lang === "en";
-  const dialog = document.querySelector("dialog");
-  const video = dialog.querySelector("video");
   const toast = document.querySelector(".toast");
   const production = ["johnvitor.com", "www.johnvitor.com"].includes(
     location.hostname,
@@ -114,32 +112,105 @@
     renderStep();
     if (step === 2) track("demo_complete");
   });
-  if (dialog.showModal) {
-    document.querySelectorAll(".poster,.replay").forEach((a) =>
-      a.addEventListener("click", (event) => {
-        if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey)
-          return;
-        event.preventDefault();
-        dialog.showModal();
-        video.src = a.href;
-        video.play().catch(() => {
-          /* Native controls remain available. */
+  const media = document.querySelector(".media");
+  const frame = media.querySelector(".portrait");
+  const poster = frame.querySelector(".poster");
+  const embed = frame.querySelector(".embed");
+  const reset = media.querySelector(".reset-video");
+  const status = media.querySelector(".video-status");
+  const id = frame.dataset.youtube;
+  let player,
+    timeout,
+    generation = 0;
+  function stop() {
+    generation++;
+    clearTimeout(timeout);
+    player?.destroy?.();
+    player = undefined;
+    embed.replaceChildren();
+    embed.hidden = true;
+    status.textContent = "";
+  }
+  function restore(focus = true) {
+    stop();
+    poster.hidden = false;
+    reset.hidden = true;
+    if (focus) poster.querySelector("a").focus({ preventScroll: true });
+  }
+  function openYouTube() {
+    stop();
+    const attempt = generation;
+    const fail = () => {
+      if (attempt !== generation) return;
+      restore(false);
+      const direct = frame.querySelector(".player").cloneNode(false);
+      direct.className = "external";
+      direct.removeAttribute("aria-label");
+      direct.textContent = en ? "Open on YouTube ↗" : "Abrir no YouTube ↗";
+      status.append(direct);
+      direct.focus({ preventScroll: true });
+    };
+    poster.hidden = true;
+    reset.hidden = false;
+    embed.hidden = false;
+    status.textContent = en ? "Loading video…" : "Carregando vídeo…";
+    timeout = setTimeout(fail, 9000);
+    function mount() {
+      if (attempt !== generation) return;
+      const host = document.createElement("div");
+      embed.append(host);
+      try {
+        player = new window.YT.Player(host, {
+          host: "https://www.youtube-nocookie.com",
+          videoId: id,
+          width: "100%",
+          height: "100%",
+          playerVars: {
+            playsinline: 1,
+            autoplay: 1,
+            origin: location.origin,
+            rel: 0,
+          },
+          events: {
+            onReady: ({ target }) => {
+              if (attempt !== generation) return;
+              clearTimeout(timeout);
+              status.textContent = "";
+              target.getIframe().title = en
+                ? "João’s introduction"
+                : "Apresentação do João";
+              target.getIframe().focus({ preventScroll: true });
+            },
+            onError: fail,
+            onStateChange: ({ data }) => {
+              if (attempt !== generation) return;
+              if (data === 1) track("video_start", { source: "youtube" });
+              if (data === 0) track("video_complete", { source: "youtube" });
+            },
+          },
         });
-      }),
-    );
-    dialog.addEventListener("close", () => {
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-      dialog.querySelector("details").open = false;
+      } catch {
+        fail();
+      }
+    }
+    if (window.YT?.Player) return mount();
+    window.onYouTubeIframeAPIReady = mount;
+    const script = document.createElement("script");
+    script.src = "https://www.youtube.com/iframe_api";
+    script.onerror = fail;
+    document.head.append(script);
+  }
+  if (id) {
+    poster.querySelector("a").addEventListener("click", (event) => {
+      if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey)
+        return;
+      event.preventDefault();
+      openYouTube();
     });
-    dialog.addEventListener("click", (event) => {
-      if (event.target === dialog && !dialog.matches(":hover")) dialog.close();
+    reset.addEventListener("click", () => restore());
+    media.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !reset.hidden) restore();
     });
-    video.addEventListener("play", () => {
-      if (video.currentTime < 0.2) track("video_start");
-    });
-    video.addEventListener("ended", () => track("video_complete"));
   }
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(

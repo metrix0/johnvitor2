@@ -1,0 +1,6 @@
+/cv-site/*
+  X-Robots-Tag: noindex, nofollow
+/cvbr.pdf
+  Link: <https://johnvitor.com/>; rel="canonical"
+/cven.pdf
+  Link: <https://johnvitor.com/en>; rel="canonical"

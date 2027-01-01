@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "astro build && node publish.mjs"
+    "prebuild": "node sync.mjs --if-authenticated",
+    "build": "astro build && node publish.mjs",
+    "refresh": "node sync.mjs --required",
+    "test": "node --test knowledge.test.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/syne": "6.0.1",

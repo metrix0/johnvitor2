@@ -93,17 +93,7 @@
         "Business Administration program · 2020–2022"
       ]
     ],
-    "projects": [
-      {
-        "name": "Aquaria",
-        "description": "Built a browser adventure with procedural terrain, local saves, and online co-op.",
-        "emoji": "🎮",
-        "url": "https://aquaria.johnvitor.com/",
-        "url_label": "Play Aquaria",
-        "source_url": "https://github.com/metrix0/aquaria",
-        "source_url_label": "Source"
-      }
-    ],
+    "projects": [],
     "availability": "Open to full-time roles",
     "city": "Rio Claro",
     "state": "SP",
@@ -205,17 +195,7 @@
         "Curso de Administração · 2020–2022"
       ]
     ],
-    "projects": [
-      {
-        "name": "Aquaria",
-        "description": "Desenvolvi uma aventura para navegador com terreno procedural, salvamentos locais e modo cooperativo online.",
-        "emoji": "🎮",
-        "url": "https://aquaria.johnvitor.com/",
-        "url_label": "Jogar Aquaria",
-        "source_url": "https://github.com/metrix0/aquaria",
-        "source_url_label": "Código-fonte"
-      }
-    ],
+    "projects": [],
     "availability": "Busco vaga em tempo integral",
     "city": "Rio Claro",
     "state": "SP",

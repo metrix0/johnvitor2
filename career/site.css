@@ -90,7 +90,7 @@ button:focus-visible {
   top: 12px;
 }
 .wrap {
-  width: min(87%, 1350px);
+  width: min(87%, 1240px);
   margin: auto;
 }
 svg {
@@ -129,7 +129,7 @@ footer,
 }
 header,
 footer {
-  height: 100px;
+  height: clamp(80px, 10vh, 96px);
   justify-content: space-between;
   position: relative;
   z-index: 2;
@@ -208,7 +208,7 @@ main {
   column-gap: 7%;
   grid-template-rows: auto auto;
   align-content: center;
-  padding-block: clamp(60px, 6vw, 98px);
+  padding-block: clamp(44px, 6.5vh, 84px);
 }
 .hero:before {
   content: "";
@@ -271,10 +271,10 @@ dt,
   letter-spacing: -0.042em;
 }
 h1 {
-  font-size: clamp(62px, 7.38vw, 114px);
+  font-size: clamp(60px, min(7.12vw, 11.3vh), 101px);
   line-height: 0.89;
   letter-spacing: -0.042em;
-  margin: 0.22em 0 0.23em -0.045em;
+  margin: 0.16em 0 0.18em -0.045em;
   font-weight: 740;
 }
 h1 > span {
@@ -297,16 +297,16 @@ h1 > span {
   }
 }
 .role {
-  font-size: clamp(21px, 2vw, 32px);
+  font-size: clamp(21px, 1.8vw, 28px);
   font-weight: 600;
   letter-spacing: -0.03em;
 }
 .bio {
   max-width: 54ch;
   color: var(--muted);
-  font-size: clamp(15px, 1.18vw, 18px);
-  margin: 1.3em 0 1.8em;
-  line-height: 1.76;
+  font-size: clamp(15px, 1.12vw, 17px);
+  margin: 1.05em 0 1.45em;
+  line-height: 1.62;
 }
 .impact strong {
   white-space: nowrap;
@@ -363,6 +363,7 @@ h1 > span {
   user-select: all;
 }
 .media {
+  margin-bottom: 28px;
   grid-column: 1;
   grid-row: 1/3;
   align-self: center;
@@ -468,14 +469,78 @@ h1 > span {
   border-block: 1px solid var(--line);
   background: linear-gradient(90deg, #1b0e0880, #37201365, #1b0e0880);
 }
+.ai-tools,
+.ai-tools > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ai-tools {
+  gap: clamp(25px, 3vw, 48px);
+  color: var(--fg);
+  padding: 0 0 clamp(18px, 2.7vh, 26px);
+  font-size: 0.9rem;
+}
+.ai-tools > span {
+  color: var(--muted);
+  text-transform: uppercase;
+  font-size: 0.69rem;
+  letter-spacing: 0.12em;
+}
+.ai-tools > div {
+  gap: 8px;
+}
+.stack .ai-tools svg {
+  height: 1.35em;
+  width: 1.35em;
+  fill: currentColor;
+  color: var(--gold);
+}
+@media (max-width: 940px) {
+  .ai-tools {
+    gap: 20px;
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 800px) {
+  .ai-tools {
+    width: 94%;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 6px;
+    font-size: 0.79rem;
+    padding-block: 16px 24px;
+    border-top: 1px solid var(--line);
+  }
+  .ai-tools > span {
+    grid-column: 1/-1;
+    text-align: center;
+    font-size: 0.6rem;
+  }
+  .ai-tools > div {
+    flex-direction: column;
+    gap: 6px;
+    font: 650 0.81rem/1.1 var(--display);
+  }
+  .stack .ai-tools svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (max-width: 370px) {
+  .ai-tools > div {
+    font-size: 0.725rem;
+  }
+}
 .stack .wrap {
   justify-content: space-between;
   gap: 18px;
-  padding-block: clamp(30px, 3vw, 48px);
+  padding-block: clamp(22px, 3.25vh, 32px);
 }
 .stack .wrap > div {
   gap: 0.6em;
-  font: 650 clamp(16px, 1.5vw, 23px)/1.1 var(--display);
+  font: 650 clamp(15px, 1.34vw, 20px)/1.1 var(--display);
   letter-spacing: -0.025em;
   color: #e0d1c4;
 }
@@ -497,15 +562,15 @@ h1 > span {
 #skills,
 #education,
 #contact {
-  padding-block: clamp(82px, 9vw, 155px);
+  padding-block: clamp(64px, 9vh, 105px);
 }
 h2 {
-  font-size: clamp(38px, 4.1vw, 64px);
+  font-size: clamp(38px, 3.9vw, 54px);
   letter-spacing: -0.055em;
 }
 .index {
   position: sticky;
-  top: 13vh;
+  top: 9vh;
 }
 .index p {
   margin-top: 24px;
@@ -1322,6 +1387,19 @@ button:active,
   align-items: center;
   min-height: 185px;
 }
+#imenu .work-art {
+  --accent: 255, 255, 255;
+  background:
+    url(grain.svg), linear-gradient(110deg, #c93f0b 12%, #f14400 65%, #ff6a21);
+  border-color: #ff8748;
+  color: #fff;
+}
+#imenu .work-art .position {
+  color: #fff;
+}
+#imenu .work-art img {
+  filter: drop-shadow(0 14px 13px #99200059);
+}
 #engravida .work-art {
   --accent: 88, 188, 173;
   background-color: #0e1818;
@@ -1425,7 +1503,7 @@ button:active,
   display: block;
   text-wrap: pretty;
 }
-@media (max-width: 1100px), (min-width: 1101px) and (max-width: 1350px) {
+@media screen {
   .role span {
     display: block;
     color: var(--gold);
@@ -1502,6 +1580,11 @@ h1 > b {
   }
 }
 @media print {
+  #imenu .work-art,
+  #imenu .work-art .position,
+  #imenu .work-art .date {
+    color: black;
+  }
   .work-art {
     display: block;
     background: none !important;

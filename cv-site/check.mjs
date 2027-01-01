@@ -68,7 +68,7 @@ try {
     assert.equal(graph.mainEntity["@type"], "Person");
     assert.equal(
       graph.mainEntity.jobTitle,
-      (await page.locator(".role").textContent()).trim().replace(/\s+/g," "),
+      (await page.locator(".role").textContent()).trim().replace(/\s+/g, " "),
     );
     assert.equal(graph.url, expectedURL);
     assert.equal(graph.mainEntity.address.addressLocality, "Rio Claro");
@@ -101,9 +101,20 @@ try {
         .locator(".poster img")
         .evaluate((el) => el.complete && el.naturalWidth > 0),
     );
+    assert.deepEqual(
+      (await page.locator(".ai-tools > div").allTextContents()).map((s) =>
+        s.trim(),
+      ),
+      ["ChatGPT", "OpenAI Codex", "Claude Code"],
+    );
+    assert.match(
+      await page.locator(".stack .wrap").textContent(),
+      /OpenAI API/,
+    );
+    assert.match(await page.locator(".tools").textContent(), /Supabase/);
     for (const width of [
-      1920, 1440, 1280, 1081, 1024, 941, 940, 820, 801, 800, 760, 561, 560, 430,
-      390, 360, 320,
+      1920, 1536, 1440, 1280, 1081, 1024, 941, 940, 820, 801, 800, 760, 561,
+      560, 430, 390, 360, 320,
     ]) {
       await page.setViewportSize({ width, height: 850 });
       assert.equal(
@@ -119,7 +130,7 @@ try {
       const clipped = await page.evaluate(() =>
         [
           ...document.querySelectorAll(
-            "h1,h2,h3,.caption,.actions,.channels,.stack .wrap,.address,header",
+            "h1,h2,h3,.caption,.actions,.channels,.stack .wrap,.ai-tools,.address,header",
           ),
         ]
           .filter((el) => el.scrollWidth > el.clientWidth + 2)
@@ -181,6 +192,24 @@ try {
     await page.locator(".locales a:not([aria-current])").click();
     await page.waitForURL(base + (code === "en" ? "/" : "/en"));
   }
+  // 1920x1080 at 125%, allowing for the browser toolbar.
+  const zoom = await browser.newPage({
+    viewport: { width: 1536, height: 776 },
+    deviceScaleFactor: 1.25,
+    reducedMotion: "reduce",
+  });
+  for (const path of ["/", "/en"]) {
+    await zoom.goto(base + path);
+    await zoom.evaluate(() => document.fonts.ready);
+    const stack = await zoom.locator(".stack").boundingBox();
+    assert(stack.y + stack.height <= 776, "stack should be in view at 125%");
+    assert(!(await zoom.locator(".role i").isVisible()));
+    assert.equal(
+      await zoom.evaluate(() => document.documentElement.scrollWidth),
+      1536,
+    );
+  }
+  await zoom.close();
   const plain = await browser.newPage({ javaScriptEnabled: false });
   await plain.goto(base + "/en");
   assert(await plain.locator("#experience").isVisible());
@@ -204,7 +233,7 @@ try {
   assert.equal(await animated.locator("html.opening").count(), 0);
   assert(await plain.locator(".resume").getAttribute("href"));
   assert.equal(
-    (await plain.locator(".role").textContent()).trim().replace(/\s+/g," "),
+    (await plain.locator(".role").textContent()).trim().replace(/\s+/g, " "),
     (await plain.title()).split(" — ")[1],
   );
   // Exercise the future player with a fake provider. Never send a viewer to YouTube during tests.

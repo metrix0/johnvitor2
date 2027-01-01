@@ -10,7 +10,9 @@ import {
   siNextdotjs,
   siNodedotjs,
   siPostgresql,
-  siSupabase,
+  openai,
+  codex,
+  claudecode,
   siGithub,
 } from "./logos.mjs";
 export function page(cv, en) {
@@ -21,6 +23,36 @@ export function page(cv, en) {
   const topics = [
     ...new Set(cv.skills.flatMap(([, terms]) => terms.split(/, (?![^(]*\))/))),
   ];
+  // These are editorial highlights. Every rendered label must match a current Knowledge skill.
+  const stackIcons = [
+    siTypescript,
+    siReact,
+    siNextdotjs,
+    siNodedotjs,
+    siPostgresql,
+    { title: "OpenAI API", path: openai },
+  ];
+  const toolIcons = [
+    { title: "ChatGPT", path: openai },
+    { title: "OpenAI Codex", path: codex },
+    { title: "Claude Code", path: claudecode },
+  ];
+  const highlights = (icons) =>
+    icons.flatMap((icon) => {
+      const label = topics.find((term) => term === icon.title);
+      return label
+        ? [
+            <div>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd">
+                <path d={icon.path} />
+              </svg>
+              {label}
+            </div>,
+          ]
+        : [];
+    });
+  const stack = highlights(stackIcons),
+    tools = highlights(toolIcons);
   const title = cv.name + " — " + cv.role;
   const clean = (s) => s.replaceAll("**", "").replaceAll("\n", " ");
   const description = clean(cv.proof);
@@ -352,32 +384,17 @@ export function page(cv, en) {
                 </div>
               </div>
             </div>
-            <div class="stack">
-              <div class="wrap">
-                {[
-                  siTypescript,
-                  siReact,
-                  siNextdotjs,
-                  siNodedotjs,
-                  siPostgresql,
-                  siSupabase,
-                ]
-                  .filter((ic) =>
-                    topics.some(
-                      (term) =>
-                        term === ic.title || term.startsWith(ic.title + " ("),
-                    ),
-                  )
-                  .map((ic) => (
-                    <div>
-                      <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d={ic.path} />
-                      </svg>
-                      {ic.title}
-                    </div>
-                  ))}
+            {(stack.length > 0 || tools.length > 0) && (
+              <div class="stack">
+                {stack.length > 0 && <div class="wrap">{stack}</div>}
+                {tools.length > 0 && (
+                  <div class="ai-tools">
+                    <span>{t("AI tools", "Ferramentas de IA")}</span>
+                    {tools}
+                  </div>
+                )}
               </div>
-            </div>
+            )}
             <section class="wrap history" id="experience">
               <div class="index">
                 <h2>

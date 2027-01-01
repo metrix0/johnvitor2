@@ -1,10 +1,6 @@
 // Shared with carreer-system/lib/website-knowledge.mjs. Never export the raw owner RPC payload.
 const strings = (xs) =>
   Array.isArray(xs) ? xs.filter((x) => typeof x === "string") : [];
-const rows = (xs) =>
-  Array.isArray(xs)
-    ? xs.filter((x) => x && typeof x === "object" && !Array.isArray(x))
-    : [];
 function text(value, max = 500, markdown = false) {
   if (typeof value !== "string") return "";
   let s = value
@@ -18,33 +14,14 @@ function text(value, max = 500, markdown = false) {
     ? s
     : "";
 }
-export function fingerprint(value) {
-  const s = JSON.stringify(value) ?? "null";
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++)
-    h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return (h >>> 0).toString(16);
-}
-const employers = [
-  ["imenu", /^imenu$/i],
-  ["engravida", /^(?:Clínicas )?Engravida$/i],
-  ["auin", /^UNESP Innovation Agency \(AUIN\)$/i],
-  ["medialaunch", /^MediaLaunch$/i],
+import { localized, publicationRows, publicationSkills } from "./publication.mjs";
+export { fingerprint } from "./publication.mjs";
+// These keys select optional website icons only; they never select or order content.
+const employerKeys = [
+  ["imenu", /^imenu$/i], ["engravida", /^(?:Clínicas )?Engravida$/i],
+  ["auin", /^UNESP Innovation Agency \(AUIN\)$/i], ["medialaunch", /^MediaLaunch$/i],
 ];
-const schools = [/UNESP/i, /ETEC/i];
-const categories = [
-  "frontend",
-  "backend",
-  "databases",
-  "tools_and_infrastructure",
-  "integrations",
-  "ai_and_llms",
-  "programming_languages",
-];
-export function publicProfile(source, locale, used = new Set()) {
-  const usage = source.cv_usage ?? {},
-    prefs = usage[locale] ?? {};
-  const hidden = new Set(strings(prefs.hidden));
+export function publicProfile(source, locale, used = new Set(), output = "website") {
   const cv = {
     proof: "",
     intro: "",
@@ -56,12 +33,9 @@ export function publicProfile(source, locale, used = new Set()) {
     skills: [],
     jobs: [],
     education: [],
+    projects: [],
   };
-  function local(path, value) {
-    if (hidden.has(path)) return;
-    const entry = usage.translations?.[locale]?.[path];
-    return entry?.hash === fingerprint(value) ? entry.value : value;
-  }
+  function local(_path, value) { return localized(source,locale,value); }
   function read(path, raw, max, mark = path) {
     const value = text(local(path, raw), max);
     if (value) used.add(mark);
@@ -82,7 +56,7 @@ export function publicProfile(source, locale, used = new Set()) {
     if (typeof link === "string" && pattern.test(link)) {
       cv[key] = link;
       used.add(path);
-    } else if (hidden.has(path)) cv[key] = "";
+    } else cv[key] = "";
   }
   const headline = read(
     "background.headline",
@@ -90,9 +64,6 @@ export function publicProfile(source, locale, used = new Set()) {
     120,
   );
   if (headline) cv.role = headline;
-  if (hidden.has("background.headline"))
-    cv.role =
-      locale === "pt" ? "Desenvolvedor de software" : "Software Developer";
   // Preserve paragraph breaks and emphasis without injecting source HTML.
   const raw = local("background.en", source.background?.en);
   const lines =
@@ -106,7 +77,7 @@ export function publicProfile(source, locale, used = new Set()) {
     used.add("background.en");
     cv.proof = lines.slice(0, 2).join("\n");
     cv.intro = lines.slice(2).join(" ");
-  } else if (hidden.has("background.en")) {
+  } else {
     cv.proof = "";
     cv.intro = "";
   }
@@ -143,95 +114,43 @@ export function publicProfile(source, locale, used = new Set()) {
       /^Fluent English \(self-reported\)$/,
       "Fluent in English",
     );
-  if (hidden.has("languages.english")) cv.languages = "";
 
-  function selected(section, identify) {
-    const input = source[section];
-    if (!Array.isArray(input)) return;
-    const order = prefs.row_order?.[section];
-    const chosen = [];
-    input.forEach((row, index) => {
-      if (!row || typeof row !== "object") return;
-      const key = identify(row);
-      if (!key) return;
-      const id = row.cv_id || section + ":" + index;
-      const position = Array.isArray(order) ? order.indexOf(id) : index;
-      if (position < 0) return;
-      const prefix = section + "." + id + ".",
-        mark = section + "." + index + ".";
-      const field = (k, max) => read(prefix + k, row[k], max, mark + k);
-      chosen.push({ position, key, field, prefix, mark, row });
-    });
-    return chosen.sort((a, b) => a.position - b.position);
+  for (const {row,index} of publicationRows(source,output,"employment_history")) {
+    const mark = "employment_history."+index+".";
+    const employer = read(mark+"employer",row.employer,75);
+    const role = read(mark+"role",row.role,100);
+    if (!employer && !role) continue;
+    const key = employerKeys.find(([,pattern])=>pattern.test(employer))?.[0] ||
+      (employer || role).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    const name = employer || (locale==="pt"?"Autônomo":"Freelance");
+    const items = strings(local(mark+"responsibilities",row.responsibilities)).map(s=>text(s,540)).filter(Boolean);
+    if (items.length) used.add(mark+"responsibilities");
+    cv.jobs.push([name,role,read(mark+"period",row.period,48),items,key]);
   }
-  const jobs = selected(
-    "employment_history",
-    (row) => employers.find(([, pattern]) => pattern.test(row.employer))?.[0],
-  );
-  if (jobs) {
-    cv.jobs = [];
-    for (const { key, field, prefix, mark, row } of jobs) {
-      if (hidden.has(prefix + "employer")) continue;
-      const name = field("employer", 75);
-      if (!name) continue;
-      const items = strings(
-        local(prefix + "responsibilities", row.responsibilities),
-      )
-        .map((s) => text(s, 540))
-        .filter(Boolean);
-      if (items.length) used.add(mark + "responsibilities");
-      cv.jobs.push([name, field("role", 100), field("period", 48), items, key]);
-    }
+  for (const {row,index} of publicationRows(source,output,"education_history")) {
+    const mark = "education_history."+index+".";
+    const name = read(mark+"institution",row.institution,100);
+    if(name) cv.education.push([name,[read(mark+"course",row.course,180),read(mark+"period",row.period,50)].filter(Boolean).join(" · ")]);
   }
-  const education = selected("education_history", (row) =>
-    schools.some((pattern) => pattern.test(row.institution)),
-  );
-  if (education) {
-    cv.education = [];
-    for (const { field, prefix } of education) {
-      if (hidden.has(prefix + "institution")) continue;
-      const name = field("institution", 100);
-      if (name)
-        cv.education.push([
-          name,
-          [field("course", 180), field("period", 50)]
-            .filter(Boolean)
-            .join(" · "),
-        ]);
-    }
+  for (const {key,label,items} of publicationSkills(source,output,locale)) {
+    const terms = items.map(({value,index})=>read("skills."+key+"."+index,value,80)).filter(Boolean);
+    if(terms.length) cv.skills.push([label,[...new Set(terms)].join(", ")]);
   }
-  if (source.skills) {
-    const saved = Array.isArray(prefs.skill_groups);
-    const groups = saved
-      ? rows(prefs.skill_groups)
-      : categories.map((key) => ({
-          label: key.replaceAll("_", " "),
-          refs: strings(source.skills?.[key]).map((value) => ({ key, value })),
-        }));
-    cv.skills = [];
-    for (const group of groups) {
-      const label = text(group.label, 80);
-      if (!label) continue;
-      const terms = new Set();
-      for (const { key, value } of rows(group.refs)) {
-        if (
-          !categories.includes(key) ||
-          !Array.isArray(source.skills[key]) ||
-          typeof value !== "string"
-        )
-          continue;
-        const index = source.skills[key].indexOf(value);
-        if (index < 0) continue;
-        const term = read(
-          "skills." + key + "." + value,
-          value,
-          80,
-          "skills." + key + "." + index,
-        );
-        if (term) terms.add(term);
-      }
-      if (terms.size) cv.skills.push([label, [...terms].join(", ")]);
+  for (const {row,index} of publicationRows(source,output,"projects")) {
+    const mark="projects."+index+".";
+    const name=read(mark+"name",row.name,100);
+    if(!name)continue;
+    const project={name,description:read(mark+"description",row.description,600),emoji:read(mark+"emoji",row.emoji,12)};
+    for(const key of ["url","source_url"]){
+      try {
+        const value=row[key],url=new URL(value);
+        if(url.protocol==="https:"&&!url.username&&!url.password&&!url.search&&!url.hash){
+          project[key]=value;used.add(mark+key);
+          project[key+"_label"]=read(mark+key+"_label",row[key+"_label"],80);
+        }
+      }catch{}
     }
+    cv.projects.push(project);
   }
   return cv;
 }
@@ -240,3 +159,4 @@ export function websiteUsedPaths(source) {
   for (const locale of ["en", "pt"]) publicProfile(source, locale, used);
   return used;
 }
+

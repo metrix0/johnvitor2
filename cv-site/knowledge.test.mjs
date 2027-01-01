@@ -21,16 +21,15 @@ const source = {
     { course: "Computing", institution: "UNESP", period: "2020–2030" },
   ],
   employment_history: [
-    { employer: "PRIVATE", responsibilities: ["PRIVATE"] },
     {
       employer: "MediaLaunch",
-      cv_id: "job-2",
       role: "Engineer",
       responsibilities: ["Shipped a dashboard."],
       internal: "PRIVATE",
     },
   ],
-  projects: [{ name: "iMenu", metrics: { secret: "PRIVATE" }, stack: ["SQL"] }],
+  projects: [{ name: "Demo", description:"Example", source_url:"https://github.com/example/demo", metrics: { secret: "PRIVATE" }}],
+  cv_usage:{limits:{website:{employment_history:1,education_history:1,projects:1,skills:{frontend:1}},cv:{employment_history:0,education_history:1,projects:0,skills:{frontend:1}}}},
 };
 const build = (s, locale = "en") => publicProfile(s, locale);
 test("approved fields update, private records never enter the website snapshot", () => {
@@ -60,13 +59,10 @@ test("approved fields update, private records never enter the website snapshot",
 test("translations follow their original value", () => {
   const translations = {
     pt: {
-      "background.en": {
-        hash: fingerprint(source.background.en),
-        value: "Trabalho em sistemas confiáveis.",
-      },
+      [fingerprint(source.background.en)]: "Trabalho em sistemas confiáveis.",
     },
   };
-  const s = { ...source, cv_usage: { translations } };
+  const s = { ...source, cv_usage: { ...source.cv_usage,translations } };
   assert.equal(build(s, "pt").proof, "Trabalho em sistemas confiáveis.");
   assert.equal(
     build({ ...s, background: { en: "Changed summary" } }, "pt").proof,
@@ -76,19 +72,13 @@ test("translations follow their original value", () => {
 test("missing and malformed fields stay empty, hidden items stay hidden", () => {
   assert.equal(build({}).proof, "");
   assert.equal(build({ background: { en: "<script>bad</script>" } }).proof, "");
-  const cv = build({
-    ...source,
-    cv_usage: {
-      en: {
-        hidden: ["background.en"],
-        row_order: { employment_history: [] },
-        skill_groups: [],
-      },
-    },
-  });
-  assert.equal(cv.proof, "");
+  const cv = build({...source,cv_usage:{limits:{website:{employment_history:0,skills:{frontend:0}}}}});
   assert.deepEqual(cv.skills, []);
   assert(!JSON.stringify(cv).includes("MediaLaunch"));
+  const updated=build({...source,employment_history:[{employer:"Future company",role:"New role"},...source.employment_history]});
+  assert.equal(updated.jobs[0][0],"Future company");
+  assert.equal(updated.projects[0].source_url,"https://github.com/example/demo");
+  assert.equal(publicProfile(source,"en",new Set(),"cv").jobs.length,0);
 });
 test("only known YouTube hosts and valid IDs enable playback", () => {
   const id = "abcDEF_12-3";
@@ -110,3 +100,4 @@ test("only known YouTube hosts and valid IDs enable playback", () => {
   ])
     assert.equal(videoId(value), "");
 });
+

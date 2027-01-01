@@ -48,14 +48,15 @@ try {
   const out = Object.fromEntries(
     ["en", "pt"].map((locale) => [locale, publicProfile(source, locale)]),
   );
+  const cv = Object.fromEntries(["en","pt"].map(locale=>[locale,publicProfile(source,locale,new Set(),"cv")]));
   if (
     Object.values(out).some(
-      (cv) => !cv.name || !cv.role || !cv.proof || !cv.jobs.length,
+      (cv) => !cv.name || !cv.role || !cv.proof,
     )
   )
     throw Error("Incomplete profile");
   const tmp = new URL("./.content.tmp", import.meta.url);
-  await writeFile(tmp, JSON.stringify(out, null, 2) + "\n");
+  await writeFile(tmp, JSON.stringify({...out,cv}, null, 2) + "\n");
   await rename(tmp, file);
   console.log(
     "Public CV refreshed. Review src/content.json before publishing.",
@@ -64,3 +65,4 @@ try {
   console.warn("Knowledge unavailable. Retaining existing public snapshot.");
   if (process.argv.includes("--required")) process.exitCode = 1;
 }
+

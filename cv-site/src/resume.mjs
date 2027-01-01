@@ -140,6 +140,15 @@ export async function resume(cv, en) {
     for (const item of items) paragraph(item, 10, true);
     y -= 8;
   }
+  if(cv.projects?.length){
+    section(t("Projects","Projetos"));
+    for(const project of cv.projects){
+      if(y<94)next();
+      draw(project.name,10.7,bold);y-=15;
+      paragraph(project.description);
+      if(project.url)paragraph(project.url,9.5);
+    }
+  }
   if (y < 510) next();
   section(t("Technical skills", "Competências técnicas"));
   for (const [label, terms] of cv.skills) {
@@ -160,3 +169,4 @@ export async function resume(cv, en) {
   }
   return doc.save();
 }
+

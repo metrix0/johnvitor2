@@ -13,7 +13,15 @@ export function page(cv, en) {
   const topics = [
     ...new Set(cv.skills.flatMap(([, terms]) => terms.split(/, (?![^(]*\))/))),
   ];
-  const highlights = stackIcons.filter(({ title }) => topics.includes(title));
+  const highlights = topics.flatMap(topic=>stackIcons.filter(({title})=>title===topic));
+  const projects=cv.projects??[];
+  const art=new Set(["imenu","engravida","auin","medialaunch"]);
+  const seen=new Set();
+  const jobs=cv.jobs.map(([company,role,dates,items,key],index)=>{
+    const id=seen.has(key)||!key? (key||"work")+"-"+index:key;
+    seen.add(id);
+    return [company,role,dates,items,id,key];
+  });
   const title = cv.name + " — " + cv.role;
   const clean = (s) => s.replaceAll("**", "").replaceAll("\n", " ");
   const description = clean(cv.proof);
@@ -353,7 +361,7 @@ export function page(cv, en) {
                 </h2>
                 {cv.intro && <p>{rich(cv.intro)}</p>}
                 <div class="employers">
-                  {cv.jobs.map(([company, , , , id], i) => (
+                  {jobs.map(([company, , , , id], i) => (
                     <a href={"#" + id}>
                       <small>0{i + 1}</small>
                       {company}
@@ -365,7 +373,7 @@ export function page(cv, en) {
                 </div>
               </div>
               <div class="jobs">
-                {cv.jobs.map(([company, role, dates, items, id]) => (
+                {jobs.map(([company, role, dates, items, id, artKey]) => (
                   <article id={id} data-reveal>
                     <div class="work-art">
                       <div class="work-title">
@@ -373,13 +381,13 @@ export function page(cv, en) {
                         <h3>{company}</h3>
                         <p class="position">{role}</p>
                       </div>
-                      <img
+                      {art.has(artKey) && <img
                         loading="lazy"
-                        src={"/career/" + id + ".svg"}
+                        src={"/career/" + artKey + ".svg"}
                         width="320"
                         height="260"
                         alt=""
-                      />
+                      />}
                     </div>
                     <p class="impact">
                       {(items[0] || "")
@@ -397,6 +405,16 @@ export function page(cv, en) {
                     )}
                   </article>
                 ))}
+                {projects.length>0 && <article class="portfolio-projects" data-reveal>
+                  <ul>{projects.map(project=><li>
+                    {project.emoji && project.emoji+" "}<strong>{project.name}</strong> — {project.description}
+                    {(project.url||project.source_url) && <>{" "}
+                      {project.url && <a href={project.url} target="_blank" rel="noopener noreferrer">{project.url_label||t("View project","Ver projeto")}</a>}
+                      {project.url&&project.source_url&&" · "}
+                      {project.source_url&&<a href={project.source_url} target="_blank" rel="noopener noreferrer">{project.source_url_label||t("Source","Código-fonte")}</a>}
+                    </>}
+                  </li>)}</ul>
+                </article>}
               </div>
             </section>
             <section id="skills">
@@ -552,3 +570,4 @@ export function page(cv, en) {
     )
   );
 }
+

@@ -2,11 +2,11 @@
 
 Netlify routes the Portuguese homepage, /en and both résumé PDFs through `netlify/functions/career-profile.mjs`. A read-only request to the Career System website-profile function supplies the current public profile. The website never receives the raw database row. The CDN can serve the response for 60 seconds and revalidate for another 30. Check the `X-CV-Source` response header for `knowledge` or `fallback`.
 
-The approved fields include name, headline, summary, city, state, country, English proficiency, public professional links, a johnvitor.com address, selected jobs, education and skill groups. Markdown emphasis is rendered as text and strong tags. Job copy comes from employment history in saved CV order. No phone, street address, arbitrary recruitment address, evidence notes or application records belong in this profile.
+The approved fields include name, headline, summary, city, state, country, English proficiency, public professional links, a johnvitor.com address, the first N jobs, education entries, projects and skills in Knowledge order. Markdown emphasis is rendered as text and strong tags. Website and public PDF use their respective numeric limits; both follow Knowledge order. No phone, street address, arbitrary recruitment address, evidence notes or application records belong in this profile.
 
 ## Source and fallback
 
-Keep `knowledge.mjs` identical to `carreer-system/lib/website-knowledge.mjs`. The Career System badges and Supabase function both run this projection. Changes to the projection need a coordinated deployment. Ordinary edits in Knowledge are read automatically. If the profile request fails, the function renders the checked-in `src/content.json`. The static pages, social images and PDF fallback also use this snapshot.
+Keep `knowledge.mjs` and `publication.mjs` identical to `carreer-system/lib/website-knowledge.mjs` and `lib/publication.mjs`. The Career System badges and Supabase function both run this projection. Changes to the projection need a coordinated deployment. Ordinary edits in Knowledge are read automatically. If the profile request fails, the function renders the checked-in `src/content.json`. The static pages, social images and PDF fallback also use this snapshot.
 
 Keep the random `CV_PROFILE_READ_TOKEN` in Netlify's environment. Only its digest belongs in the private Supabase function. Never put tokens or raw Knowledge in public files. The endpoint accepts no query parameters for selecting records.
 
@@ -19,3 +19,4 @@ Run `pnpm test`, then `pnpm run build`. Commit the generated pages, icon module,
 ## Optional video
 
 Both entries in `src/video.json` are empty. Enter a YouTube watch URL for either language to enable playback inside the 16:9 photo area. A failed embed restores the portrait with an external link. No player loads until clicked.
+

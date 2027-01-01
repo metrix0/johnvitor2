@@ -16,7 +16,7 @@ export const config = {
 
 const source =
   "https://obwktteidluebaksfhju.supabase.co/functions/v1/website-profile";
-async function fetchProfile(lang) {
+async function fetchProfile(lang, pdf) {
   const token = process.env.CV_PROFILE_READ_TOKEN;
   if (!token) throw Error("No profile configuration");
   const response = await fetch(source, {
@@ -25,7 +25,8 @@ async function fetchProfile(lang) {
     redirect: "error",
   });
   if (!response.ok) throw Error("Profile unavailable");
-  const profile = (await response.json())[lang];
+  const payload=await response.json();
+  const profile = pdf?payload.cv?.[lang]:payload[lang];
   if (
     !profile?.name ||
     !Array.isArray(profile.jobs) ||
@@ -62,8 +63,9 @@ export default async function handler(request) {
     return new Response(request.method === "HEAD" ? null : body, { headers });
   }
   try {
-    return await respond(await fetchProfile(lang), true);
+    return await respond(await fetchProfile(lang,pdf), true);
   } catch {
-    return respond(snapshot[lang], false);
+    return respond(pdf?(snapshot.cv?.[lang]??snapshot[lang]):snapshot[lang], false);
   }
 }
+

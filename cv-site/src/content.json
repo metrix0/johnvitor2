@@ -9,52 +9,32 @@
     "languages": "English (fluent)",
     "skills": [
       [
-        "Frontend and desktop",
-        "React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron"
+        "Frontend",
+        "React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron, HTML/CSS"
       ],
       [
-        "Backend and APIs",
-        "Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod"
+        "Backend & APIs",
+        "Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod, Graph APIs"
       ],
       [
         "Data",
         "SQL, PostgreSQL, Supabase (Auth, Realtime, Storage), Google Cloud BigQuery, MySQL, MongoDB"
       ],
       [
-        "AI engineering",
-        "OpenAI API, Amazon Bedrock, Groq, DeepSeek"
+        "AI & LLMs",
+        "OpenAI API, Amazon Bedrock, Groq, DeepSeek, Tool calling, structured outputs, batch inference, PyTorch, scikit-learn, ONNX Runtime Web"
       ],
       [
-        "LLM workflows",
-        "Tool calling, structured outputs, batch inference"
+        "Programming languages",
+        "Python, Java, C, C++"
       ],
       [
-        "Machine learning",
-        "Python, PyTorch, scikit-learn, ONNX Runtime Web"
+        "Tools & infrastructure",
+        "Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions, Jest, Playwright, Sentry, PostHog, Git, ChatGPT, OpenAI Codex, Claude Code"
       ],
       [
-        "Cloud and CI/CD",
-        "Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions"
-      ],
-      [
-        "Testing and monitoring",
-        "Jest, Playwright, Sentry, PostHog"
-      ],
-      [
-        "Messaging and operations APIs",
-        "WhatsApp, Blip, CliniSYS, TinTim, Monday.com"
-      ],
-      [
-        "Payments and ads APIs",
-        "Mercado Pago, Asaas, PayZu, Meta Conversions API, Google Ads API"
-      ],
-      [
-        "Development tools",
-        "Git, ChatGPT, OpenAI Codex, Claude Code"
-      ],
-      [
-        "Additional languages",
-        "Java, C, C++"
+        "Integrations",
+        "WhatsApp Business API, Blip, CliniSYS, TinTim, Monday.com, Mercado Pago, Asaas, PayZu, Meta Conversions API, Google Ads API"
       ]
     ],
     "jobs": [
@@ -76,11 +56,9 @@
         "Full-Stack Developer Intern",
         "2026–Present",
         [
-          "Built and deployed a Next.js and Supabase platform that saves R$200K+ a year in clinic operations.",
-          "Built a WhatsApp and Instagram inbox with routing and handoffs, plus lead follow-up through Blip.",
-          "Synced CliniSYS bookings via webhooks and BigQuery, with five-minute availability updates.",
-          "Built an AI assistant connected to clinic data. Used OpenAI and Amazon Bedrock to turn support conversations into booking and service metrics.",
-          "Sent bookings and attendance to Meta Conversions API and Google Ads as offline conversions."
+          "Built an operations platform saving R$200K+ annually.",
+          "Developed a database-connected AI assistant and automated analytics.",
+          "Integrated messaging, medical scheduling and advertising platforms."
         ],
         "engravida"
       ],
@@ -91,7 +69,7 @@
         [
           "Website development and maintenance.",
           "Cybersecurity-related activities.",
-          "Implementation and deployment of a public AI assistant."
+          "Elementor, WordPress and HTML development of AI assistant."
         ],
         "auin"
       ],
@@ -100,7 +78,7 @@
         "Full-Stack Developer",
         "2023–2025",
         [
-          "Built and maintained 20+ client web apps supporting R$2M+ in monthly transactions. Developed React and TypeScript interfaces and Node.js APIs backed by relational databases."
+          "Built and maintained 20+ client web apps helping generate R$2M+ in monthly transactions. Developed React and TypeScript interfaces and Node.js APIs backed by relational databases."
         ],
         "medialaunch"
       ]
@@ -114,6 +92,17 @@
         "ETEC Limeira",
         "Business Administration program · 2020–2022"
       ]
+    ],
+    "projects": [
+      {
+        "name": "Aquaria",
+        "description": "Built a browser adventure with procedural terrain, local saves, and online co-op.",
+        "emoji": "🎮",
+        "url": "https://aquaria.johnvitor.com/",
+        "url_label": "Play Aquaria",
+        "source_url": "https://github.com/metrix0/aquaria",
+        "source_url_label": "Source"
+      }
     ],
     "availability": "Open to full-time roles",
     "city": "Rio Claro",
@@ -132,52 +121,32 @@
     "languages": "Inglês fluente",
     "skills": [
       [
-        "Frontend e desktop",
-        "React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron"
+        "Frontend",
+        "React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron, HTML/CSS"
       ],
       [
         "Backend e APIs",
-        "Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod"
+        "Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod, Graph APIs"
       ],
       [
         "Dados",
         "SQL, PostgreSQL, Supabase (Auth, Realtime, Storage), Google Cloud BigQuery, MySQL, MongoDB"
       ],
       [
-        "Engenharia de IA",
-        "OpenAI API, Amazon Bedrock, Groq, DeepSeek"
+        "IA e LLMs",
+        "OpenAI API, Amazon Bedrock, Groq, DeepSeek, Chamada de ferramentas, saídas estruturadas, inferência em lote, PyTorch, scikit-learn, ONNX Runtime Web"
       ],
       [
-        "Fluxos com LLMs",
-        "Chamada de ferramentas, saídas estruturadas, inferência em lote"
+        "Linguagens de programação",
+        "Python, Java, C, C++"
       ],
       [
-        "Aprendizado de máquina",
-        "Python, PyTorch, scikit-learn, ONNX Runtime Web"
+        "Ferramentas e infraestrutura",
+        "Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions, Jest, Playwright, Sentry, PostHog, Git, ChatGPT, OpenAI Codex, Claude Code"
       ],
       [
-        "Nuvem e CI/CD",
-        "Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions"
-      ],
-      [
-        "Testes e monitoramento",
-        "Jest, Playwright, Sentry, PostHog"
-      ],
-      [
-        "APIs de comunicação e operações",
-        "WhatsApp, Blip, CliniSYS, TinTim, Monday.com"
-      ],
-      [
-        "APIs de pagamentos e anúncios",
-        "Mercado Pago, Asaas, PayZu, Meta Conversions API, Google Ads API"
-      ],
-      [
-        "Ferramentas de desenvolvimento",
-        "Git, ChatGPT, OpenAI Codex, Claude Code"
-      ],
-      [
-        "Outras linguagens",
-        "Java, C, C++"
+        "Integrações",
+        "WhatsApp Business API, Blip, CliniSYS, TinTim, Monday.com, Mercado Pago, Asaas, PayZu, Meta Conversions API, Google Ads API"
       ]
     ],
     "jobs": [
@@ -199,11 +168,9 @@
         "Estagiário de Desenvolvimento Full-Stack",
         "2026–atual",
         [
-          "Desenvolvi e implantei uma plataforma com Next.js e Supabase que economiza mais de R$ 200 mil por ano nas operações das clínicas.",
-          "Desenvolvi uma caixa de entrada para WhatsApp e Instagram com roteamento e transferências, além de acompanhamento de leads via Blip.",
-          "Sincronizei agendamentos do CliniSYS via webhooks e BigQuery, com atualização da disponibilidade a cada cinco minutos.",
-          "Desenvolvi um assistente de IA conectado aos dados das clínicas e usei OpenAI e Amazon Bedrock para extrair métricas de agendamento e atendimento das conversas.",
-          "Enviei agendamentos e comparecimentos à API de Conversões da Meta e ao Google Ads como conversões offline."
+          "Desenvolvi uma plataforma operacional que economiza mais de R$ 200 mil por ano.",
+          "Desenvolvi um assistente de IA integrado ao banco de dados e análises automatizadas.",
+          "Integrei plataformas de mensagens, agendamento médico e publicidade."
         ],
         "engravida"
       ],
@@ -214,16 +181,16 @@
         [
           "Desenvolvimento e manutenção de websites.",
           "Atividades relacionadas à cibersegurança.",
-          "Implementação e implantação de um assistente de IA público."
+          "Desenvolvimento de assistente de IA com Elementor, WordPress e HTML."
         ],
-        "auin"
+        "ag-ncia-unesp-de-inova-o-auin"
       ],
       [
         "MediaLaunch",
         "Desenvolvedor Full-Stack",
         "2023–2025",
         [
-          "Desenvolvi e mantive mais de 20 aplicações web para clientes, apoiando mais de R$ 2 milhões em transações mensais. Criei interfaces em React e TypeScript e APIs Node.js com bancos relacionais."
+          "Desenvolvi e mantive mais de 20 aplicações web para clientes, ajudando a gerar mais de R$ 2 milhões em transações mensais. Desenvolvi interfaces em React e TypeScript e APIs Node.js com bancos de dados relacionais."
         ],
         "medialaunch"
       ]
@@ -238,11 +205,246 @@
         "Curso de Administração · 2020–2022"
       ]
     ],
+    "projects": [
+      {
+        "name": "Aquaria",
+        "description": "Desenvolvi uma aventura para navegador com terreno procedural, salvamentos locais e modo cooperativo online.",
+        "emoji": "🎮",
+        "url": "https://aquaria.johnvitor.com/",
+        "url_label": "Jogar Aquaria",
+        "source_url": "https://github.com/metrix0/aquaria",
+        "source_url_label": "Código-fonte"
+      }
+    ],
     "availability": "Busco vaga em tempo integral",
     "city": "Rio Claro",
     "state": "SP",
     "country": "Brasil",
     "email": "j@johnvitor.com",
     "portfolio": "https://johnvitor.com"
+  },
+  "cv": {
+    "en": {
+      "proof": "Built and run iMenu, a restaurant ordering platform with **R$10M+ in GMV**.\nLaunched **50+ client websites and web apps**.",
+      "intro": "Development with **LLM integrations, agent orchestration, and automations.**",
+      "role": "Software Engineer | Full-Stack & Applied AI",
+      "name": "João Vitor Almeida",
+      "github": "https://github.com/metrix0",
+      "linkedin": "https://linkedin.com/in/john-vitor",
+      "languages": "English (fluent)",
+      "skills": [
+        [
+          "Frontend",
+          "React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron, HTML/CSS"
+        ],
+        [
+          "Backend & APIs",
+          "Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod, Graph APIs"
+        ],
+        [
+          "Data",
+          "SQL, PostgreSQL, Supabase (Auth, Realtime, Storage), Google Cloud BigQuery, MySQL, MongoDB"
+        ],
+        [
+          "AI & LLMs",
+          "OpenAI API, Amazon Bedrock, Groq, DeepSeek, Tool calling, structured outputs, batch inference, PyTorch, scikit-learn, ONNX Runtime Web"
+        ],
+        [
+          "Programming languages",
+          "Python, Java, C, C++"
+        ],
+        [
+          "Tools & infrastructure",
+          "Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions, Jest, Playwright, Sentry, PostHog, Git, ChatGPT, OpenAI Codex, Claude Code"
+        ],
+        [
+          "Integrations",
+          "WhatsApp Business API, Blip, CliniSYS, TinTim, Monday.com, Mercado Pago, Asaas, PayZu, Meta Conversions API, Google Ads API"
+        ]
+      ],
+      "jobs": [
+        [
+          "iMenu",
+          "Founder & Lead Engineer",
+          "2025–Present",
+          [
+            "Grew iMenu to 4,600+ registered restaurants. The platform handled 23,000+ completed orders worth R$1M+ in December 2026.",
+            "Led a three-person team and built QR-code table ordering, checkout, and the restaurant dashboard.",
+            "Built a WhatsApp assistant that updates carts, quotes delivery, and takes orders through checkout.",
+            "Developed a Windows app in Electron that sends incoming orders to thermal printers.",
+            "Moved iMenu and Supabase to a Linux VPS with Docker and automated releases via GitHub Actions."
+          ],
+          "imenu"
+        ],
+        [
+          "Engravida",
+          "Full-Stack Developer Intern",
+          "2026–Present",
+          [
+            "Built an operations platform saving R$200K+ annually.",
+            "Developed a database-connected AI assistant and automated analytics.",
+            "Integrated messaging, medical scheduling and advertising platforms."
+          ],
+          "engravida"
+        ],
+        [
+          "UNESP Innovation Agency (AUIN)",
+          "Software Development Scholar",
+          "Jan 2025–Present",
+          [
+            "Website development and maintenance.",
+            "Cybersecurity-related activities.",
+            "Elementor, WordPress and HTML development of AI assistant."
+          ],
+          "auin"
+        ],
+        [
+          "MediaLaunch",
+          "Full-Stack Developer",
+          "2023–2025",
+          [
+            "Built and maintained 20+ client web apps helping generate R$2M+ in monthly transactions. Developed React and TypeScript interfaces and Node.js APIs backed by relational databases."
+          ],
+          "medialaunch"
+        ],
+        [
+          "Freelance",
+          "Freelance Full-Stack Developer",
+          "2021–2023",
+          [
+            "Delivered 15+ client websites/apps, from requirements and architecture through cloud deployment."
+          ],
+          "freelance-full-stack-developer"
+        ]
+      ],
+      "education": [
+        [
+          "São Paulo State University (UNESP)",
+          "Bachelor’s degree in Computer Science, expected in 2027 · 2023–2027"
+        ],
+        [
+          "ETEC Limeira",
+          "Business Administration program · 2020–2022"
+        ]
+      ],
+      "projects": [],
+      "availability": "Open to full-time roles",
+      "city": "Rio Claro",
+      "state": "SP",
+      "country": "Brazil",
+      "email": "j@johnvitor.com",
+      "portfolio": "https://johnvitor.com"
+    },
+    "pt": {
+      "proof": "Criei e mantenho o iMenu, uma plataforma de pedidos para restaurantes com **R$ 10 milhões+ em GMV**.\nLancei **mais de 50 sites e aplicações web para clientes**.",
+      "intro": "Desenvolvimento com **integrações de LLMs, orquestração de agentes e automações.**",
+      "role": "Engenharia de Software | Full-Stack e IA Aplicada",
+      "name": "João Vitor Almeida",
+      "github": "https://github.com/metrix0",
+      "linkedin": "https://linkedin.com/in/john-vitor",
+      "languages": "Inglês fluente",
+      "skills": [
+        [
+          "Frontend",
+          "React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron, HTML/CSS"
+        ],
+        [
+          "Backend e APIs",
+          "Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod, Graph APIs"
+        ],
+        [
+          "Dados",
+          "SQL, PostgreSQL, Supabase (Auth, Realtime, Storage), Google Cloud BigQuery, MySQL, MongoDB"
+        ],
+        [
+          "IA e LLMs",
+          "OpenAI API, Amazon Bedrock, Groq, DeepSeek, Chamada de ferramentas, saídas estruturadas, inferência em lote, PyTorch, scikit-learn, ONNX Runtime Web"
+        ],
+        [
+          "Linguagens de programação",
+          "Python, Java, C, C++"
+        ],
+        [
+          "Ferramentas e infraestrutura",
+          "Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions, Jest, Playwright, Sentry, PostHog, Git, ChatGPT, OpenAI Codex, Claude Code"
+        ],
+        [
+          "Integrações",
+          "WhatsApp Business API, Blip, CliniSYS, TinTim, Monday.com, Mercado Pago, Asaas, PayZu, Meta Conversions API, Google Ads API"
+        ]
+      ],
+      "jobs": [
+        [
+          "iMenu",
+          "Fundador e líder de engenharia",
+          "2025–atual",
+          [
+            "Escalei o iMenu para mais de 4.600 restaurantes cadastrados. A plataforma registrou mais de 23 mil pedidos concluídos, somando mais de R$ 1 milhão em dezembro de 2026.",
+            "Liderei uma equipe de três pessoas e desenvolvi pedidos na mesa via QR Code, checkout e o painel dos restaurantes.",
+            "Desenvolvi um assistente no WhatsApp que atualiza carrinhos, calcula a entrega e conduz pedidos até o checkout.",
+            "Desenvolvi um aplicativo Windows em Electron que envia pedidos recebidos para impressoras térmicas.",
+            "Migrei o iMenu e o Supabase para um VPS Linux com Docker e automatizei as publicações com GitHub Actions."
+          ],
+          "imenu"
+        ],
+        [
+          "Engravida",
+          "Estagiário de Desenvolvimento Full-Stack",
+          "2026–atual",
+          [
+            "Desenvolvi uma plataforma operacional que economiza mais de R$ 200 mil por ano.",
+            "Desenvolvi um assistente de IA integrado ao banco de dados e análises automatizadas.",
+            "Integrei plataformas de mensagens, agendamento médico e publicidade."
+          ],
+          "engravida"
+        ],
+        [
+          "Agência Unesp de Inovação (AUIN)",
+          "Bolsista de Desenvolvimento de Software",
+          "Jan 2025–atual",
+          [
+            "Desenvolvimento e manutenção de websites.",
+            "Atividades relacionadas à cibersegurança.",
+            "Desenvolvimento de assistente de IA com Elementor, WordPress e HTML."
+          ],
+          "ag-ncia-unesp-de-inova-o-auin"
+        ],
+        [
+          "MediaLaunch",
+          "Desenvolvedor Full-Stack",
+          "2023–2025",
+          [
+            "Desenvolvi e mantive mais de 20 aplicações web para clientes, ajudando a gerar mais de R$ 2 milhões em transações mensais. Desenvolvi interfaces em React e TypeScript e APIs Node.js com bancos de dados relacionais."
+          ],
+          "medialaunch"
+        ],
+        [
+          "Autônomo",
+          "Desenvolvedor Full-Stack Freelancer",
+          "2021–2023",
+          [
+            "Entreguei mais de 15 sites e aplicações para clientes, desde requisitos e arquitetura até implantação na nuvem."
+          ],
+          "desenvolvedor-full-stack-freelancer"
+        ]
+      ],
+      "education": [
+        [
+          "Universidade Estadual Paulista (UNESP)",
+          "Bacharelado em Ciência da Computação, conclusão prevista em 2027 · 2023–2027"
+        ],
+        [
+          "ETEC Limeira",
+          "Curso de Administração · 2020–2022"
+        ]
+      ],
+      "projects": [],
+      "availability": "Busco vaga em tempo integral",
+      "city": "Rio Claro",
+      "state": "SP",
+      "country": "Brasil",
+      "email": "j@johnvitor.com",
+      "portfolio": "https://johnvitor.com"
+    }
   }
 }

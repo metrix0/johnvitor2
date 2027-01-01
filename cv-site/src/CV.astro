@@ -1,0 +1,131 @@
+---
+import content from './content.json';
+import {siTypescript,siReact,siNextdotjs,siNodedotjs,siPostgresql,siSupabase,siGithub} from 'simple-icons';
+interface Props { en: boolean }
+const {en}=Astro.props;
+const t=(eng:string,pt:string)=>en?eng:pt;
+const cv=en?content.en:content.pt;
+const lang=t('en','pt-BR'),code=t('en','br');
+const url="https://johnvitor.com/"+t("en","");
+const title="João Almeida — "+cv.role;
+const mail="ctt@johnvitor.com";
+const email="mailto:"+mail+"?subject="+encodeURIComponent(t("Engineering opportunity","Vaga de tecnologia"));
+const pdf="/cv"+code+".pdf";
+const github="https://github.com/metrix0", linked="https://www.linkedin.com/in/john-vitor/";
+const links=[[t("Experience","Experiência"),"experience"],[t("Engineering","Engenharia"),"engineering"],[t("Skills","Competências"),"skills"],[t("Contact","Contato"),"contact"]];
+const movie="/career/imenu-"+code+".mp4";
+const videoName=t('How I built iMenu','Como criei o iMenu');
+const transcript=t('A customer chooses Pix, Brazil’s instant payment system. I send a unique key for the order. If the reply never arrives, the provider might still have created the charge. Before retrying, I look up the original reference and check the method and amount. When they match, iMenu returns the original payment request to the customer. In December 2026, iMenu recorded over 23,000 completed orders across all payment methods.','O cliente escolhe Pix. Envio uma chave única para o pedido. Mesmo que a resposta não chegue, o provedor pode ter criado a cobrança. Antes de tentar novamente, busco a referência original e confiro o meio de pagamento e o valor. Se os dados conferem, o iMenu mostra a cobrança original ao cliente. Em dezembro de 2026, o iMenu registrou mais de 23 mil pedidos concluídos, somando todos os meios de pagamento.');
+const profile={"@context":"https://schema.org","@type":"ProfilePage",url,inLanguage:lang,mainEntity:{"@type":"Person","@id":"https://johnvitor.com/#joao",name:"João Almeida",alternateName:"John Vitor",jobTitle:cv.role,email:mail,image:"https://johnvitor.com/img/me.webp",sameAs:[linked,github],knowsAbout:["TypeScript","React","Node.js","PostgreSQL","Next.js"]}};
+const cases=[
+ {id:'pix',tag:t("Payment reliability","Pagamentos"),heading:t("What if a Pix charge is created but the reply never arrives?","E se o Pix for gerado, mas a resposta não chegar?"),
+ desc:t("A timeout leaves two possibilities. The provider might have received the request, or the request might never have arrived. Retrying blindly risks a second charge.","Um erro de conexão pode acontecer antes ou depois de o provedor criar a cobrança. Repetir a operação sem conferir pode gerar duas cobranças."),
+ steps:en?["Send a stable key with each order so retries carry the same identity.","Look up the original reference and verify the payment method and amount in cents.","Return the matching charge when found. Retry only eligible failures, with a limit."]:["Enviar uma chave única por pedido e reutilizá-la a cada tentativa.","Consultar a referência original e validar o meio de pagamento e o valor em centavos.","Reutilizar a cobrança encontrada. Limitar novas tentativas aos erros que permitem repetição."],
+ check:t("Tests cover a lost reply, an invalid lookup response and exact amounts in cents.","Os testes cobrem resposta perdida, retorno inválido na consulta e valores exatos em centavos.")},
+ {id:'whatsapp',tag:t("Conversational ordering","Pedidos pelo WhatsApp"),heading:t("How can a customer change an order mid-conversation?","Como alterar um pedido no meio da conversa?"),
+ desc:t("A customer switches payment methods at checkout. The new method is unavailable. The app needs to keep the cart intact and stop an invalid order.","O cliente muda o pagamento ao finalizar o pedido, mas a nova opção está indisponível. O sistema precisa preservar o carrinho e impedir uma confirmação inválida."),
+ steps:en?["Keep validated items and catalog IDs when the customer corrects a detail.","Check the requested payment method against the restaurant’s settings.","Ask for a valid choice and a fresh confirmation before generating a Pix request."]:["Manter os itens válidos e os identificadores do catálogo quando o cliente corrige um dado.","Validar a opção solicitada nas configurações do restaurante.","Pedir uma opção válida e uma nova confirmação antes de gerar o Pix."],
+ check:t("Tests cover payment corrections and recovery after a saved cart update loses its response.","Os testes cobrem alterações de pagamento e a recuperação do carrinho se a resposta se perder após a gravação.")}
+];
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title}</title>
+<meta name="description" content={cv.intro}/>
+<meta name="theme-color" content="#0e0604"/>
+<link rel="canonical" href={url}/>
+<link rel="alternate" hreflang="pt-BR" href="https://johnvitor.com/"/>
+<link rel="alternate" hreflang="en" href="https://johnvitor.com/en"/>
+<link rel="alternate" hreflang="x-default" href="https://johnvitor.com/"/>
+<meta property="og:title" content={title}/>
+<meta property="og:description" content={cv.intro}/>
+<meta property="og:type" content="profile"/>
+<meta property="og:url" content={url}/>
+<meta property="og:locale" content={t('en_US','pt_BR')}/>
+<meta property="og:image" content={'https://johnvitor.com/career/share-'+code+'.jpg'}/>
+<meta name="twitter:card" content="summary_large_image"/>
+<link rel="icon" href="/img/favicon.ico"/>
+<link rel="preload" href="/career/fonts/syne-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+<link rel="stylesheet" href="/career/site.css"/>
+<script type="application/ld+json" set:html={JSON.stringify(profile)} />
+<script is:inline src="/career/site.js" defer></script>
+</head>
+<body id="top">
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+</svg>
+<a class="skip" href="#main">{t('Skip to content','Ir ao conteúdo')}</a>
+<header class="wrap">
+ <a href="#top" class="brand" aria-label="John Vitor">JOHN<br/>VITOR<span>.</span></a>
+ <nav aria-label={t('Main','Principal')}>{links.map(([name,id])=><a href={'#'+id}>{name}</a>)}</nav>
+ <div class="locales"><a href="/" lang="pt-BR" hreflang="pt-BR" aria-current={!en?'page':undefined} aria-label="Português">PT</a><span>/</span><a href="/en" lang="en" hreflang="en" aria-current={en?'page':undefined} aria-label="English">EN</a></div>
+ <a class="social" href={linked} aria-label="LinkedIn" data-track="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z" fill="currentColor"/><path fill="#110805" d="M6 10h2.5v8H6zM6 6h2.5v2.5H6zM10.5 10H13v1a3 3 0 0 1 5.5 2v5H16v-4.4c0-2.2-3-2.2-3 0V18h-2.5z"/></svg></a>
+ <a class="social" href={github} aria-label="GitHub" data-track="github"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={siGithub.path}/></svg></a>
+</header>
+<main id="main">
+<div class="hero wrap">
+ <div class="intro">
+  <div class="availability"><i></i>{cv.availability}</div>
+  <h1>João Almeida<span>.</span></h1>
+  <p class="role">{cv.role}</p>
+  <div class="meta"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>{cv.country}<b>·</b>{cv.languages}</div>
+  <p class="bio">{en?<>I built <a href="#imenu">iMenu</a>, a restaurant platform that handled <strong>23,000+ completed orders</strong> worth over <strong>R$1 million</strong> in December 2026.</>:<>Criei o <a href="#imenu">iMenu</a>, plataforma para restaurantes que registrou <strong>mais de 23 mil pedidos concluídos</strong> e movimentou <strong>mais de R$ 1 milhão</strong> em dezembro de 2026.</>}</p>
+  <div class="actions">
+    <a class="primary" href={email} data-track="email">{t('Email João','Enviar e-mail')}<svg class="icon"><use href="#arrow"/></svg></a>
+    <a class="resume" href={pdf} download={t('Joao-Almeida-Resume.pdf','Joao-Almeida-Curriculo.pdf')} data-track="resume">{t('Download résumé','Baixar currículo')}<svg class="icon"><use href="#download"/></svg></a>
+  </div>
+  <div class="address"><a href={email} data-track="email">{mail}</a><button type="button" class="copy" data-copy={mail} aria-label={t('Copy email','Copiar e-mail')} hidden><svg class="icon"><use href="#copy"/></svg></button></div>
+ </div>
+ <div class="portrait">
+  <div class="orbits" aria-hidden="true"></div>
+  <a class="poster" href={movie} aria-label={videoName+' · 24s'}>
+   <img src="/img/me.webp" width="540" height="540" alt="João Almeida" fetchpriority="high"/>
+   <div class="player"><span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.8Q7 3 9 4l12 7q1.7 1 0 2L9 20q-2 1-2-.8Z"/></svg></span><span>{videoName}<small>{t('Pix payment recovery','Recuperação de Pix')}</small></span><span class="time">0:24</span></div>
+  </a>
+ </div>
+</div>
+<div class="stack wrap" aria-label={t("Core technologies","Tecnologias principais")}>{[siTypescript,siReact,siNextdotjs,siNodedotjs,siPostgresql,siSupabase].map(ic=><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ic.path}/></svg>{ic.title}</div>)}</div>
+<section class="wrap" id="experience">
+ <h2><span>01</span>{links[0][0]}</h2>
+ {cv.jobs.map(([company,role,dates,items],i)=><article class="job" id={['imenu','engravida','medialaunch'][i]}>
+ <div class="dates">{dates}</div><div><h3>{company}</h3><p class="position">{role}</p><ul>{(items as string[]).map(item=><li>{item}</li>)}</ul>
+ {i===0&&<a class="inline" href="#pix">{t('Explore the payment flow','Ver fluxo de pagamento')} <span>↓</span></a>}</div></article>)}
+</section>
+<section class="wrap" id="engineering">
+ <h2><span>02</span>{t('Engineering at iMenu','Engenharia no iMenu')}</h2>
+ {cases.map(c=><article class="case" id={c.id}><div><p class="tag">{c.tag}</p><h3>{c.heading}</h3><p>{c.desc}</p></div>
+ <div><ol>{c.steps.map(step=><li>{step}</li>)}</ol><p class="check">{c.check}</p>
+ <div class="case-links">{c.id==='pix'&&<a href={movie} class="inline replay">{t("Watch demo","Ver demonstração")} ↗</a>}<button hidden type="button" class="inline copy" data-copy={'#'+c.id}>{t('Copy link','Copiar link')}<svg class="icon"><use href="#copy"/></svg></button></div></div>
+ {c.id==='pix'&&<div class="simulation" hidden>
+  <div class="tag">{t('Example order','Pedido de exemplo')} #1042 · R$ 48,00</div>
+  <div class="path" aria-hidden="true"><strong>iMenu</strong><span></span><strong>Pix</strong></div>
+  <div class="state" aria-live="polite"></div>
+  <button type="button" class="step"></button>
+ </div>}
+ </article>)}
+</section>
+<section class="wrap" id="skills">
+ <h2><span>03</span>{t('Skills & education','Competências e formação')}</h2>
+ <div class="training"><dl>{cv.skills.map(([name,list])=><div><dt>{name}</dt><dd>{list}</dd></div>)}</dl>
+ <dl>{cv.education.map(([name,degree])=><div><dt>{name}</dt><dd>{degree}</dd></div>)}<div><dt>{t("Languages","Idiomas")}</dt><dd>{t('Portuguese and fluent English','Português e inglês fluente')}</dd></div></dl></div>
+</section>
+<section class="wrap" id="contact">
+ <h2><span>04</span>{t('Hiring an engineer?','Buscando um engenheiro?')}</h2>
+ <p>{t('Send me a link to the role. I’m open to full-time opportunities in Brazil and abroad.','Me envie o link da vaga. Busco oportunidades em tempo integral no Brasil ou no exterior.')}</p>
+ <a class="big" href={email} data-track="email">{mail}<svg class="icon"><use href="#arrow"/></svg></a>
+</section>
+</main>
+<footer class="wrap"><a href="#top">João Almeida ↑</a><a href={pdf} download={t('Joao-Almeida-Resume.pdf','Joao-Almeida-Curriculo.pdf')} data-track="resume">{t('Résumé','Currículo')} (PDF)</a><a href={linked} data-track="linkedin">LinkedIn ↗</a><a href={github} data-track="github">GitHub ↗</a></footer>
+<dialog aria-labelledby="video-label">
+ <form method="dialog"><strong id="video-label">{videoName}</strong><button aria-label={t('Close','Fechar')}>×</button></form>
+ <video playsinline controls preload="none" width="960" height="960" aria-label={videoName}></video>
+ <details><summary>{t("Video transcript","Transcrição do vídeo")}</summary><p>{transcript}</p></details>
+</dialog>
+<div role="status" class="toast"></div>
+</body>
+</html>

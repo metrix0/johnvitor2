@@ -1,0 +1,112 @@
+{
+  "en": {
+    "role": "Software Engineer",
+    "country": "Brazil",
+    "intro": "I built iMenu, a restaurant ordering platform. In December 2026, it handled over 23,000 completed orders worth more than R$1 million.",
+    "jobs": [
+      [
+        "iMenu",
+        "Founder & Lead Engineer",
+        "2025 – Present",
+        [
+          "I led two developers during the initial build and now own the product end to end, from the restaurant dashboard to ordering and payments.",
+          "Built APIs and PostgreSQL data models for a platform that recorded over 53,000 completed orders worth R$2.38M+ in 2026.",
+          "Implemented Pix payment reconciliation and tested recovery when a provider response goes missing."
+        ]
+      ],
+      [
+        "Engravida",
+        "Full-Stack Developer Intern",
+        "2026 – Present",
+        [
+          "Built and deployed a clinic operations platform with Next.js, Supabase, Vercel and AWS.",
+          "Connected appointment scheduling and messaging workflows to WhatsApp and Instagram. Built a database-connected AI assistant and executive dashboards using OpenAI and Amazon Bedrock."
+        ]
+      ],
+      [
+        "MediaLaunch",
+        "Full-Stack Developer",
+        "2023 – 2025",
+        [
+          "Built and maintained more than 20 web applications, developing React and TypeScript interfaces, Node.js APIs and relational data models."
+        ]
+      ]
+    ],
+    "skills": [
+      ["Frontend", "TypeScript, JavaScript, React, Next.js, Tailwind CSS"],
+      [
+        "Backend & data",
+        "Node.js, Express, REST, GraphQL, PostgreSQL, Supabase, MySQL"
+      ],
+      ["Cloud & delivery", "AWS, Vercel, GitHub Actions, Git, Jest"],
+      [
+        "AI & integrations",
+        "OpenAI API, Amazon Bedrock, WhatsApp API, Pix, Mercado Pago"
+      ]
+    ],
+    "education": [
+      [
+        "São Paulo State University (UNESP)",
+        "BSc in Computer Science · Expected 2027"
+      ],
+      ["ETEC Limeira", "Business Administration · 2022"]
+    ],
+    "languages": "Fluent in English",
+    "availability": "Open to full-time roles"
+  },
+  "pt": {
+    "role": "Engenheiro de software",
+    "country": "Brasil",
+    "intro": "Criei o iMenu, uma plataforma de pedidos para restaurantes. Em dezembro de 2026, foram mais de 23 mil pedidos concluídos, que somaram mais de R$ 1 milhão.",
+    "jobs": [
+      [
+        "iMenu",
+        "Fundador e líder técnico",
+        "2025 – Atual",
+        [
+          "Liderei dois desenvolvedores na fase inicial. Hoje sou responsável por toda a engenharia, do painel do restaurante aos pedidos e pagamentos.",
+          "Desenvolvi APIs e modelei o banco PostgreSQL da plataforma, que registrou mais de 53 mil pedidos concluídos e movimentou mais de R$ 2,38 milhões em 2026.",
+          "Implementei a conciliação de cobranças Pix e testei a recuperação de pagamentos quando o provedor não retorna uma resposta."
+        ]
+      ],
+      [
+        "Engravida",
+        "Estagiário de desenvolvimento full stack",
+        "2026 – Atual",
+        [
+          "Desenvolvi e publiquei uma plataforma de gestão de clínicas com Next.js, Supabase, Vercel e AWS.",
+          "Integrei agendamentos e atendimento por WhatsApp e Instagram. Criei um assistente de IA conectado ao banco de dados e painéis de gestão com OpenAI e Amazon Bedrock."
+        ]
+      ],
+      [
+        "MediaLaunch",
+        "Desenvolvedor full stack",
+        "2023 – 2025",
+        [
+          "Desenvolvi e mantive mais de 20 aplicações web com interfaces em React e TypeScript, APIs em Node.js e bancos de dados relacionais."
+        ]
+      ]
+    ],
+    "skills": [
+      ["Frontend", "TypeScript, JavaScript, React, Next.js, Tailwind CSS"],
+      [
+        "Backend e dados",
+        "Node.js, Express, REST, GraphQL, PostgreSQL, Supabase, MySQL"
+      ],
+      ["Nuvem e entrega", "AWS, Vercel, GitHub Actions, Git, Jest"],
+      [
+        "IA e integrações",
+        "OpenAI API, Amazon Bedrock, WhatsApp API, Pix, Mercado Pago"
+      ]
+    ],
+    "education": [
+      [
+        "Universidade Estadual Paulista (UNESP)",
+        "Bacharelado em Ciência da Computação · Previsão de conclusão em 2027"
+      ],
+      ["ETEC Limeira", "Administração · 2022"]
+    ],
+    "languages": "Inglês fluente",
+    "availability": "Busco vaga em tempo integral"
+  }
+}

@@ -1,6 +1,6 @@
 // Run with the static preview open and the repo's Playwright installed.
-import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright");
 import { fileURLToPath } from "node:url";
 const base = process.env.CV_URL || "http://127.0.0.1:4173";
 const browser = await chromium.launch(
@@ -18,12 +18,11 @@ try {
     await page.goto(base + path);
     await page.addStyleTag({
       content: `
-    header, .actions, .address, .player, .stack, section,footer,.skip{display:none}
-    .hero{padding:0;height:630px;width:1060px;grid-template-columns:39% 1fr;gap:7%}
-    .poster:after{display:none}
-    .bio{font-size:22px}
-    h1{font-size:76px}
-    .intro:after{content:"johnvitor.com";color:var(--gold);font-weight:600;font-size:21px}
+    header, .actions, .caption, .player, .stack, section, footer, .skip{display:none}
+    .hero{padding:0;height:630px;width:1072px}
+    .bio{font-size:19px;margin:1.2em 0}
+    h1{font-size:89px}
+    .details:after{content:"johnvitor.com";color:var(--gold);font-weight:600;font-size:19px}
   `,
     });
     await page.evaluate(async () => {

@@ -1,6 +1,8 @@
 /cv-site/*
   X-Robots-Tag: noindex, nofollow
 /cvbr.pdf
+  Content-Disposition: inline; filename="Joao-Almeida-Curriculo.pdf"
   Link: <https://johnvitor.com/>; rel="canonical"
 /cven.pdf
+  Content-Disposition: inline; filename="Joao-Almeida-Resume.pdf"
   Link: <https://johnvitor.com/en>; rel="canonical"

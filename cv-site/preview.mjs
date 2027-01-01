@@ -10,7 +10,7 @@ const types = {
   ".woff2": "font/woff2",
   ".pdf": "application/pdf",
   ".jpg": "image/jpeg",
-  ".mp4": "video/mp4",
+  ".svg": "image/svg+xml",
   ".xml": "application/xml",
 };
 types[".png"] = "image/png";
@@ -31,6 +31,7 @@ http
         "Content-Type": types[extname(path)] || "application/octet-stream",
         "Accept-Ranges": "bytes",
       };
+      if (path.endsWith(".pdf")) headers["Content-Disposition"] = "inline";
       const match = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || "");
       if (match) {
         const start = Number(match[1]),

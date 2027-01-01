@@ -41,77 +41,63 @@
       a.search = location.search;
     });
   });
+  const toggle = document.querySelector(".toggle");
+  const menu = document.querySelector("#menu");
+  function setMenu(open) {
+    toggle.setAttribute("aria-expanded", String(open));
+    menu.classList.toggle("open", open);
+    if (open) menu.querySelector("a").focus({ preventScroll: true });
+  }
+  toggle.hidden = false;
+  toggle.addEventListener("click", () =>
+    setMenu(!menu.classList.contains("open")),
+  );
+  document.addEventListener("click", (e) => {
+    if (!toggle.contains(e.target)) setMenu(false);
+  });
+  document.addEventListener("focusin", (e) => {
+    if (!menu.contains(e.target) && e.target !== toggle) setMenu(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && menu.classList.contains("open")) {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
   let timer;
   document.querySelectorAll("[data-copy]").forEach((button) => {
     button.hidden = false;
     button.addEventListener("click", async () => {
-      const value = button.dataset.copy;
-      const link = value.startsWith("#");
-      const text = link ? location.origin + location.pathname + value : value;
+      clearTimeout(timer);
+      toast.textContent = "";
       try {
-        await navigator.clipboard.writeText(text);
-        track(
-          link ? "copy_case" : "copy_email",
-          link ? { topic: value.slice(1) } : {},
-        );
-        clearTimeout(timer);
-        toast.textContent = link
-          ? en
-            ? "Link copied"
-            : "Link copiado"
-          : en
-            ? "Email copied"
-            : "E-mail copiado";
-        timer = setTimeout(() => (toast.textContent = ""), 2300);
+        await navigator.clipboard.writeText(button.dataset.copy);
+        track("copy_email");
+        toast.textContent =
+          (en ? "Email copied · " : "E-mail copiado · ") + button.dataset.copy;
+        button.classList.add("copied");
+        timer = setTimeout(() => {
+          toast.textContent = "";
+        }, 3000);
+        setTimeout(() => button.classList.remove("copied"), 1700);
       } catch {
-        window.prompt(en ? "Copy this text" : "Copie o texto", text);
+        const address = document.querySelector(".address span");
+        const range = document.createRange();
+        range.selectNodeContents(address);
+        const selection = window.getSelection();
+        address.scrollIntoView({ block: "center" });
+        selection.removeAllRanges();
+        selection.addRange(range);
+        toast.textContent = en
+          ? "Select and copy my email"
+          : "Selecione e copie o e-mail";
+        timer = setTimeout(() => {
+          toast.textContent = "";
+        }, 4000);
       }
     });
   });
-  const simulation = document.querySelector(".simulation");
-  const steps = en
-    ? [
-        [
-          "iMenu sends a Pix request with the order ID as its key.",
-          "Simulate a timeout",
-        ],
-        [
-          "No reply. The charge may exist. A second request could duplicate it.",
-          "Check reference",
-        ],
-        [
-          "Order #1042, Pix and R$48.00 all match. iMenu returns the original charge.",
-          "Reset example",
-        ],
-      ]
-    : [
-        [
-          "O iMenu envia a solicitação Pix usando o número do pedido como chave.",
-          "Simular falha de conexão",
-        ],
-        [
-          "Sem resposta. Uma nova cobrança pode duplicar a primeira.",
-          "Conferir referência",
-        ],
-        [
-          "O pedido #1042, o Pix e o valor de R$ 48,00 conferem. O iMenu recupera a cobrança original.",
-          "Reiniciar exemplo",
-        ],
-      ];
-  let step = 0;
-  const stepButton = simulation.querySelector("button");
-  function renderStep() {
-    simulation.dataset.step = step;
-    simulation.querySelector(".state").textContent = steps[step][0];
-    stepButton.textContent = steps[step][1];
-  }
-  renderStep();
-  simulation.hidden = false;
-  stepButton.addEventListener("click", () => {
-    step = (step + 1) % steps.length;
-    renderStep();
-    if (step === 2) track("demo_complete");
-  });
+
   const media = document.querySelector(".media");
   const frame = media.querySelector(".portrait");
   const poster = frame.querySelector(".poster");
@@ -213,16 +199,38 @@
     });
   }
   if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            track("case_view", { topic: entry.target.id });
-            observer.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.35 },
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    const appear = new IntersectionObserver((entries) => {
+      for (const item of entries) {
+        if (!item.isIntersecting) continue;
+        appear.unobserve(item.target);
+        if (motion.matches && item.target.animate)
+          item.target.animate(
+            [
+              { opacity: 0, transform: "translateY(24px)" },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: 620, easing: "cubic-bezier(.2,.7,.1,1)" },
+          );
+      }
+    });
+    document
+      .querySelectorAll("[data-reveal]")
+      .forEach((el) => appear.observe(el));
+    const links = document.querySelectorAll(".employers a");
+    const jobs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          links.forEach((a) =>
+            a.classList.toggle("active", a.hash === "#" + entry.target.id),
+          );
+        }
+      },
+      { rootMargin: "-20% 0px -45% 0px" },
     );
-    document.querySelectorAll(".case").forEach((el) => observer.observe(el));
+    document
+      .querySelectorAll(".jobs article")
+      .forEach((el) => jobs.observe(el));
   }
 })();

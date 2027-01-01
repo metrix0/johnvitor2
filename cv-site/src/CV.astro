@@ -18,22 +18,20 @@ const summaryParts=cv.proof.split(/(iMenu|4,600\+|50\+|mais de 4\.600|mais de 50
 const socialImage='https://johnvitor.com/career/share-'+code+'.jpg';
 const companyId=(name:string)=>name==='iMenu'?'imenu':name==='MediaLaunch'?'medialaunch':'engravida';
 const mail="ctt@johnvitor.com";
-const email="mailto:"+mail+"?subject="+encodeURIComponent(t("Engineering opportunity","Vaga de tecnologia"));
+const copyText=t('Copy email','Copiar e-mail');
 const pdf="/cv"+code+".pdf";
 const github="https://github.com/metrix0", linked="https://www.linkedin.com/in/john-vitor/";
-const links=[[t("Experience","Experiência"),"experience"],[t("Engineering","Engenharia"),"engineering"],[t("Skills","Competências"),"skills"],[t("Contact","Contato"),"contact"]];
+const links=[[t("Experience","Experiência"),"experience"],[t("Skills","Competências"),"skills"],[t("Education","Formação"),"education"],[t("Contact","Contato"),"contact"]];
 const youtube=videoId(en ? videos.en : videos.pt);
 const videoName=t('Meet João','Conheça o João');
 const profile={"@context":"https://schema.org","@type":"ProfilePage",url,inLanguage:lang,mainEntity:{"@type":"Person","@id":"https://johnvitor.com/#joao",name:"João Almeida",alternateName:"John Vitor",jobTitle:cv.role,email:mail,image:"https://johnvitor.com/img/me.webp",sameAs:[linked,github],knowsAbout:topics,description:[cv.proof,cv.intro].join(" "),url}};
-const cases=[
- {id:'pix',tag:t("Payment reliability","Pagamentos"),heading:t("What if a Pix charge is created but the reply never arrives?","E se o Pix for gerado, mas a resposta não chegar?"),
- desc:t("A timeout leaves two possibilities. The provider might have received the request, or the request might never have arrived. Retrying blindly risks a second charge.","Um erro de conexão pode acontecer antes ou depois de o provedor criar a cobrança. Repetir a operação sem conferir pode gerar duas cobranças."),
- steps:en?["Send a stable key with each order so retries carry the same identity.","Look up the original reference and verify the payment method and amount in cents.","Return the matching charge when found. Retry only eligible failures, with a limit."]:["Enviar uma chave única por pedido e reutilizá-la a cada tentativa.","Consultar a referência original e validar o meio de pagamento e o valor em centavos.","Reutilizar a cobrança encontrada. Limitar novas tentativas aos erros que permitem repetição."],
- check:t("Tests cover a lost reply, an invalid lookup response and exact amounts in cents.","Os testes cobrem resposta perdida, retorno inválido na consulta e valores exatos em centavos.")},
- {id:'whatsapp',tag:t("Conversational ordering","Pedidos pelo WhatsApp"),heading:t("How can a customer change an order mid-conversation?","Como alterar um pedido no meio da conversa?"),
- desc:t("A customer switches payment methods at checkout. The new method is unavailable. The app needs to keep the cart intact and stop an invalid order.","O cliente muda o pagamento ao finalizar o pedido, mas a nova opção está indisponível. O sistema precisa preservar o carrinho e impedir uma confirmação inválida."),
- steps:en?["Keep validated items and catalog IDs when the customer corrects a detail.","Check the requested payment method against the restaurant’s settings.","Ask for a valid choice and a fresh confirmation before generating a Pix request."]:["Manter os itens válidos e os identificadores do catálogo quando o cliente corrige um dado.","Validar a opção solicitada nas configurações do restaurante.","Pedir uma opção válida e uma nova confirmação antes de gerar o Pix."],
- check:t("Tests cover payment corrections and recovery after a saved cart update loses its response.","Os testes cobrem alterações de pagamento e a recuperação do carrinho se a resposta se perder após a gravação.")}
+const metrics=/(R\$\s?[\d.,]+(?: (?:million|milhão|milhões|mil))?|23 mil|23,000\+|20\+|mais de 20)/;
+const icons=[
+ 'M2 4h20v16H2zM2 9h20M5 6.5h.1M8 6.5h.1',
+ 'M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0',
+ 'M7 18H6a4.7 4.7 0 0 1-.8-9.3A7 7 0 0 1 18.8 10 4 4 0 0 1 18 18h-1M12 21V11m-4 4 4-4 4 4',
+ 'M10 4Q11 12 19 13 11 14 10 22 9 14 1 13 9 12 10 4ZM19 1v6M16 4h6',
+ 'M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18'
 ];
 ---
 <!doctype html>
@@ -66,6 +64,14 @@ const cases=[
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="icon" href="/img/favicon.ico"/>
 <link rel="preload" href="/career/fonts/syne-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>
+<script is:inline>
+  try {
+    if (!location.hash && !sessionStorage.getItem('cv-visited') && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      sessionStorage.setItem('cv-visited','1');
+      document.documentElement.classList.add('opening');
+    }
+  } catch {}
+</script>
 <link rel="stylesheet" href="/career/site.css"/>
 <script type="application/ld+json" set:html={JSON.stringify(profile).replaceAll('<','\\u003c')} />
 <script is:inline src="/career/site.js" defer></script>
@@ -74,84 +80,97 @@ const cases=[
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
- <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
 </svg>
+<div class="curtain" aria-hidden="true"><div class="brand"><b>JOHN</b><b>VITOR<span>.</span></b></div></div>
 <a class="skip" href="#main">{t('Skip to content','Ir ao conteúdo')}</a>
 <header class="wrap">
  <a href="#top" class="brand" aria-label="John Vitor">JOHN<br/>VITOR<span>.</span></a>
- <nav aria-label={t('Main','Principal')}>{links.map(([name,id])=><a href={'#'+id}>{name}</a>)}</nav>
+ <nav id="menu" aria-label={t('Main','Principal')}>{links.map(([name,id])=><a href={'#'+id}>{name}</a>)}</nav>
  <div class="locales"><a href="/" lang="pt-BR" hreflang="pt-BR" aria-current={!en?'page':undefined} aria-label="Português">PT</a><span>/</span><a href="/en" lang="en" hreflang="en" aria-current={en?'page':undefined} aria-label="English">EN</a></div>
- <a class="social" href={linked} aria-label="LinkedIn" data-track="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z" fill="currentColor"/><path fill="#110805" d="M6 10h2.5v8H6zM6 6h2.5v2.5H6zM10.5 10H13v1a3 3 0 0 1 5.5 2v5H16v-4.4c0-2.2-3-2.2-3 0V18h-2.5z"/></svg></a>
- <a class="social" href={github} aria-label="GitHub" data-track="github"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={siGithub.path}/></svg></a>
+ <a class="network" href={linked} target="_blank" rel="noopener" data-track="linkedin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 2h20v20H2zM5 10v9h3v-9zm0-5v3h3V5zm5 5v9h3v-5c0-2.4 3.2-2.5 3.2 0v5H19v-5.6c0-4-4-4.6-6-2.5V10z" fill="currentColor" fill-rule="evenodd"/></svg>LinkedIn<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+ <button class="toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" hidden><span></span><span></span></button>
 </header>
 <main id="main">
 <div class="hero wrap">
- <div class="intro">
+ <div class="light" aria-hidden="true"></div>
+ <div class="headline">
   <div class="availability"><i></i>{cv.availability}</div>
-  <h1>João Almeida<span>.</span></h1>
+  <h1>João <span>Almeida<span>.</span></span></h1>
   <p class="role">{cv.role}</p>
-  <div class="meta"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>{cv.country}{cv.country&&cv.languages&&<b>·</b>}{cv.languages}</div>
-  <div class="bio">
-    <p>{summaryParts.map((part,i)=>part==="iMenu"?<a href="#imenu">{part}</a>:i%2?<strong>{part}</strong>:part)}</p>
-    {cv.intro&&<p class="summary">{cv.intro}</p>}
-  </div>
-  <div class="actions">
-    <a class="primary" href={email} data-track="email">{t('Email João','Enviar e-mail')}<svg class="icon"><use href="#arrow"/></svg></a>
-    <a class="resume" href={pdf} download={t('Joao-Almeida-Resume.pdf','Joao-Almeida-Curriculo.pdf')} data-track="resume">{t('Download résumé','Baixar currículo')}<svg class="icon"><use href="#download"/></svg></a>
-  </div>
-  <div class="address"><a href={email} data-track="email">{mail}</a><button type="button" class="copy" data-copy={mail} aria-label={t('Copy email','Copiar e-mail')} hidden><svg class="icon"><use href="#copy"/></svg></button></div>
  </div>
  <div class="media">
- <div class="portrait" id="video" data-youtube={youtube}>
-  <div class="orbits" aria-hidden="true"></div>
-  <div class="embed" hidden></div>
-  <div class="poster">
-   <img src="/img/me.webp" width="540" height="540" alt="João Almeida" fetchpriority="high"/>
-   {youtube && <a href={'https://www.youtube.com/watch?v='+youtube} class="player" aria-label={t('Play video','Reproduzir vídeo')+' · '+videoName}>
-    <span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.8Q7 3 9 4l12 7q1.7 1 0 2L9 20q-2 1-2-.8Z"/></svg></span>{videoName}
-   </a>}
+  <div class="portrait" id="video" data-youtube={youtube}>
+   <div class="embed" hidden></div>
+   <div class="poster">
+    <img src="/img/me.webp" width="540" height="540" alt="João Almeida" fetchpriority="high"/>
+    {youtube && <a href={'https://www.youtube.com/watch?v='+youtube} class="player" aria-label={t('Play video','Reproduzir vídeo')+' · '+videoName}>
+     <span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.8Q7 3 9 4l12 7q1.7 1 0 2L9 20q-2 1-2-.8Z"/></svg></span>{videoName}
+    </a>}
+   </div>
+  </div>
+  {youtube&&<div class="video-tools">
+   <button type="button" class="reset-video" hidden>{t('Back to photo','Voltar à foto')}</button>
+   <span class="video-status" role="status"></span>
+  </div>}
+  <div class="caption">
+   <span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>{cv.country}{cv.country&&cv.languages&&<b>·</b>}{cv.languages}</span>
+   <a href={github} target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={siGithub.path}/></svg>GitHub<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
  </div>
- {youtube&&<div class="video-tools">
-  <button type="button" class="reset-video" hidden>{t('Back to photo','Voltar à foto')}</button>
-  <span class="video-status" role="status"></span>
- </div>}
+ <div class="details">
+  <p class="bio">{summaryParts.map((part,i)=>part==="iMenu"?<a href="#imenu">{part}</a>:i%2?<strong>{part}</strong>:part)}</p>
+  <div class="actions">
+   <a class="primary resume" href={pdf} target="_blank" rel="noopener" data-track="resume">{t('View résumé','Abrir currículo')}<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+   <button type="button" class="copy" data-copy={mail} hidden>{copyText}<svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
+   <noscript><span>{mail}</span></noscript>
+  </div>
  </div>
 </div>
-<div class="stack wrap" aria-label={t("Core technologies","Tecnologias principais")}>{[siTypescript,siReact,siNextdotjs,siNodedotjs,siPostgresql,siSupabase].map(ic=><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ic.path}/></svg>{ic.title}</div>)}</div>
-<section class="wrap" id="experience">
- <h2><span>01</span>{links[0][0]}</h2>
- {cv.jobs.map(([company,role,dates,items],i)=><article class="job" id={companyId(String(company))}>
- <div class="dates">{dates}</div><div><h3>{company}</h3><p class="position">{role}</p><ul>{(items as string[]).map(item=><li>{item}</li>)}</ul>
- {i===0&&cv.productStack?.length>0&&<p class="tech">{cv.productStack.join(' · ')}</p>}
- {i===0&&<a class="inline" href="#pix">{t('Explore the payment flow','Ver fluxo de pagamento')} <span>↓</span></a>}</div></article>)}
-</section>
-<section class="wrap" id="engineering">
- <h2><span>02</span>{t('Engineering at iMenu','Engenharia no iMenu')}</h2>
- {cases.map(c=><article class="case" id={c.id}><div><p class="tag">{c.tag}</p><h3>{c.heading}</h3><p>{c.desc}</p></div>
- <div><ol>{c.steps.map(step=><li>{step}</li>)}</ol><p class="check">{c.check}</p>
- <div class="case-links"><button hidden type="button" class="inline copy" data-copy={'#'+c.id}>{t('Copy link','Copiar link')}<svg class="icon"><use href="#copy"/></svg></button></div>
+<div class="stack"><div class="wrap">{[siTypescript,siReact,siNextdotjs,siNodedotjs,siPostgresql,siSupabase].map(ic=><div><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ic.path}/></svg>{ic.title}</div>)}</div></div>
+<section class="wrap history" id="experience">
+ <div class="index">
+  <h2>{links[0][0]}<span>.</span></h2>
+  {cv.intro&&<p>{cv.intro}</p>}
+  <div class="employers">{cv.jobs.map(([company],i)=><a href={'#'+companyId(company)}><small>0{i+1}</small>{company}<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>)}</div>
  </div>
- {c.id==='pix'&&<div class="simulation" hidden>
-  <div class="tag">{t('Example order','Pedido de exemplo')} #1042 · R$ 48,00</div>
-  <div class="path" aria-hidden="true"><strong>iMenu</strong><span></span><strong>Pix</strong></div>
-  <div class="state" aria-live="polite"></div>
-  <button type="button" class="step"></button>
- </div>}
- </article>)}
+ <div class="jobs">{cv.jobs.map(([company,role,dates,items])=>
+  <article id={companyId(company)} data-reveal>
+   <div class="date">{dates}</div>
+   <h3>{company}</h3>
+   <p class="position">{role}</p>
+   <p class="impact">{items[0].split(metrics).map((part,i)=>i%2?<strong>{part}</strong>:part)}</p>
+   <ul>{items.slice(1).map(item=><li>{item}</li>)}</ul>
+  </article>)}</div>
 </section>
-<section class="wrap" id="skills">
- <h2><span>03</span>{t('Skills & education','Competências e formação')}</h2>
- <div class="training"><dl>{cv.skills.map(([name,list])=><div><dt>{name}</dt><dd>{list}</dd></div>)}</dl>
- <dl>{cv.education.map(([name,degree])=><div><dt>{name}</dt><dd>{degree}</dd></div>)}{cv.languages&&<div><dt>{t("Languages","Idiomas")}</dt><dd>{t('Portuguese','Português')} · {cv.languages}</dd></div>}</dl></div>
+<section id="skills">
+ <div class="wrap">
+  <h2 data-reveal>{links[1][0]}<span>.</span></h2>
+  <dl class="tools">{cv.skills.map(([name,list],i)=><div data-reveal>
+   <dt><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d={icons[i]||icons[4]}/></svg>{name}</dt>
+   <dd>{list}</dd>
+  </div>)}</dl>
+ </div>
 </section>
-<section class="wrap" id="contact">
- <h2><span>04</span>{t('Hiring an engineer?','Buscando um engenheiro?')}</h2>
- <p>{t('Send me a link to the role. I’m open to full-time opportunities in Brazil and abroad.','Me envie o link da vaga. Busco oportunidades em tempo integral no Brasil ou no exterior.')}</p>
- <a class="big" href={email} data-track="email">{mail}<svg class="icon"><use href="#arrow"/></svg></a>
+<section id="education" class="wrap" data-reveal>
+ <h2>{links[2][0]}<span>.</span></h2>
+ <dl>{cv.education.map(([name,degree])=><div><dt>{name}</dt><dd>{degree}</dd></div>)}
+ {cv.languages&&<div><dt>{t("Languages","Idiomas")}</dt><dd>{t('Portuguese','Português')} · {cv.languages}</dd></div>}</dl>
+</section>
+<section id="contact">
+ <div class="light" aria-hidden="true"></div>
+ <div class="wrap" data-reveal>
+  <div class="availability"><i></i>{cv.availability}</div>
+  <h2>{t('Let’s talk','Vamos conversar')}<span>?</span></h2>
+  <div class="address"><span>{mail}</span><button type="button" hidden data-copy={mail} aria-label={copyText}><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button></div>
+  <div class="channels">
+   <a href={linked} target="_blank" rel="noopener" data-track="linkedin">LinkedIn<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+   <a href={github} target="_blank" rel="noopener" data-track="github">GitHub<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+   <a href={pdf} target="_blank" rel="noopener" data-track="resume">{t('Résumé','Currículo')}<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+ </div>
 </section>
 </main>
-<footer class="wrap"><a href="#top">João Almeida ↑</a><a href={pdf} download={t('Joao-Almeida-Resume.pdf','Joao-Almeida-Curriculo.pdf')} data-track="resume">{t('Résumé','Currículo')} (PDF)</a><a href={linked} data-track="linkedin">LinkedIn ↗</a><a href={github} data-track="github">GitHub ↗</a></footer>
+<footer class="wrap"><a href="#top" class="brand" aria-label="John Vitor">JOHN<br/>VITOR<span>.</span></a><a href="#top">{t('Back to top','Voltar ao topo')} ↑</a></footer>
 <div role="status" class="toast"></div>
 </body>
 </html>

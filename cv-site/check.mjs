@@ -25,11 +25,23 @@ try {
   ]) {
     await page.goto(base + path);
     await page.evaluate(() => document.fonts.ready);
-    assert.equal(await page.locator("h1").innerText(), "João Almeida.");
-    assert.match(
-      await page.locator(".primary").getAttribute("href"),
-      /^mailto:ctt@johnvitor.com/,
+    assert.equal(
+      (await page.locator("h1").textContent()).replace(/\s+/g, " ").trim(),
+      "João Almeida.",
     );
+    assert.equal(
+      await page
+        .locator('a[href^="mailto:"],a[download],.simulation,#engineering')
+        .count(),
+      0,
+    );
+    assert.equal(
+      await page.locator(".primary").innerText(),
+      code === "en" ? "View résumé" : "Abrir currículo",
+    );
+    assert.equal(await page.locator(".curtain").isVisible(), false);
+    assert.equal(await page.locator("meta[name=description]").count(), 1);
+    assert.equal(await page.locator(".jobs article").count(), 3);
     const expectedURL = "https://johnvitor.com" + path;
     const graph = JSON.parse(
       await page.locator('script[type="application/ld+json"]').textContent(),
@@ -46,7 +58,12 @@ try {
     );
     assert.equal(await page.locator("link[hreflang]").count(), 3);
     // Netlify adds a separate deploy-preview toolbar outside the CV.
-    assert.equal(await page.locator("video,dialog,main iframe,iframe[src*='youtube']").count(), 0);
+    assert.equal(
+      await page
+        .locator("video,dialog,main iframe,iframe[src*='youtube']")
+        .count(),
+      0,
+    );
     if (!(await page.locator("#video").getAttribute("data-youtube")))
       assert.equal(await page.locator(".player").count(), 0);
     assert(
@@ -54,22 +71,63 @@ try {
         .locator(".poster img")
         .evaluate((el) => el.complete && el.naturalWidth > 0),
     );
-    for (const width of [1440, 1024, 800, 761, 760, 390, 360, 320]) {
+    for (const width of [
+      1920, 1440, 1280, 1081, 1024, 941, 940, 820, 801, 800, 760, 561, 560, 430,
+      390, 360, 320,
+    ]) {
       await page.setViewportSize({ width, height: 850 });
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth),
         width,
       );
       assert((await page.locator(".actions").boundingBox()).height < 65);
+      const frame = await page.locator(".portrait").boundingBox();
+      assert(
+        Math.abs((frame.width * 9) / 16 - frame.height) < 1,
+        "16:9 at " + width,
+      );
+      const clipped = await page.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            "h1,h2,h3,.caption,.actions,.channels,.stack .wrap,.address,header",
+          ),
+        ]
+          .filter((el) => el.scrollWidth > el.clientWidth + 2)
+          .map((el) => [
+            el.tagName,
+            el.className,
+            el.clientWidth,
+            el.scrollWidth,
+          ]),
+      );
+      assert.deepEqual(
+        clipped,
+        [],
+        "Clipped at " + width + ": " + JSON.stringify(clipped),
+      );
     }
-    const download = page.waitForEvent("download");
+    await page.locator(".toggle").click();
+    assert(await page.locator("#menu").isVisible());
+    assert(await page.locator("#menu a:focus").count());
+    await page.keyboard.press("Escape");
+    assert(!(await page.locator("#menu").isVisible()));
+    const pathPDF = "/cv" + code + ".pdf";
+    const popup = page.waitForEvent("popup");
     await page.locator(".resume").click();
-    const file = await download;
+    const tab = await popup;
+    await tab.waitForURL(base + pathPDF, {
+      waitUntil: "commit",
+      timeout: 8000,
+    });
+    await tab.close();
+    const pdf = await context.request.get(base + pathPDF);
+    assert.match(pdf.headers()["content-type"], /^application\/pdf/);
+    assert.match(pdf.headers()["content-disposition"], /^inline/);
     assert.deepEqual(
-      await readFile(await file.path()),
-      await readFile(new URL("../cv" + code + ".pdf", import.meta.url)),
+      await pdf.body(),
+      await readFile(new URL(".." + pathPDF, import.meta.url)),
     );
-    await page.locator(".address button").click();
+    await page.locator(".actions .copy").click();
     await page.waitForFunction(
       () => document.querySelector(".toast").textContent.length,
     );
@@ -77,13 +135,16 @@ try {
       await page.evaluate(() => navigator.clipboard.readText()),
       "ctt@johnvitor.com",
     );
-    await page.locator(".step").click();
-    await page.locator(".step").click();
-    assert.match(await page.locator(".state").innerText(), /1042/);
-    await page.locator("#pix .copy").click();
-    await page.waitForFunction(
-      async (url) => (await navigator.clipboard.readText()) === url,
-      base + path + "#pix",
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        value: undefined,
+        configurable: true,
+      }),
+    );
+    await page.locator(".address button").click();
+    assert.equal(
+      await page.evaluate(() => window.getSelection().toString()),
+      "ctt@johnvitor.com",
     );
     await page.locator(".locales a:not([aria-current])").click();
     await page.waitForURL(base + (code === "en" ? "/" : "/en"));
@@ -92,6 +153,16 @@ try {
   await plain.goto(base + "/en");
   assert(await plain.locator("#experience").isVisible());
   assert(await plain.locator(".bio").isVisible());
+  assert(await plain.locator(".address span").isVisible());
+  assert.equal(await plain.locator(".curtain").isVisible(), false);
+  const animated = await browser.newPage({ reducedMotion: "no-preference" });
+  await animated.goto(base + "/");
+  assert(await animated.locator("html.opening").count());
+  await animated
+    .locator(".curtain")
+    .waitFor({ state: "hidden", timeout: 3000 });
+  await animated.goto(base + "/en");
+  assert.equal(await animated.locator("html.opening").count(), 0);
   assert(await plain.locator(".resume").getAttribute("href"));
   assert.equal(
     await plain.locator(".role").innerText(),
@@ -100,6 +171,7 @@ try {
   // Exercise the future player with a fake provider. Never send a viewer to YouTube during tests.
   const fixture = await browser.newPage({
     viewport: { width: 390, height: 840 },
+    reducedMotion: "reduce",
   });
   fixture.setDefaultTimeout(5000);
   await fixture.route("**/career/site.js", async (route) => {

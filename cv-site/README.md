@@ -16,12 +16,16 @@ Use Node 24 and pnpm 11 in this directory. Run `pnpm install --frozen-lockfile`.
 
 ### Optional video
 
-Both entries in `src/video.json` are empty by default, leaving a portrait with no player or YouTube request. To activate a locale, enter its YouTube watch or share URL and rebuild. With JavaScript, a click replaces the portrait with the embedded player. Unavailable embeds restore the portrait and expose a direct link. Without JavaScript the poster links directly to YouTube.
+Both entries in `src/video.json` are empty by default, leaving a 16:9 photograph with no player or YouTube request. To activate a locale, enter its YouTube watch or share URL and rebuild. With JavaScript, a click replaces the portrait with the embedded player. Unavailable embeds restore the portrait and expose a direct link. Without JavaScript the poster links directly to YouTube.
+
+## Contact and résumé
+
+The main résumé link opens the matching PDF in a new tab. Netlify's `_headers` requests inline viewing. Browser settings may still force downloads. The email action copies the displayed address and selects the address on clipboard failure. Confirm any new alias receives mail before updating the address in the page and PDF source.
 
 ## Preview and test
 
 Run `node preview.mjs` to start a loopback-only static preview on port 4173. Set PORT to override. With the root package's Playwright installed and a Chromium browser available, run `node check.mjs` for the two-language smoke test. Use CHANNEL=chrome for installed Chrome and CV_URL to select a different preview URL. Run `node cards.mjs` to update social images.
 
-Analytics only run on the production domain. The cv_ events cover email clicks and copies, PDF clicks, profile links, demo completion, video starts and completions, and case views and shares. These are engagement indicators. Track actual interviews separately.
+Analytics only run on the production domain. The cv_ events cover email copies, PDF clicks, profile links, video starts and completions. These are engagement indicators. Track actual interviews separately.
 
 Run `pnpm test` for mapping and URL validation. The smoke test also simulates an embed and a failed player without contacting YouTube.

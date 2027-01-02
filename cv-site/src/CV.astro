@@ -1,0 +1,7 @@
+---
+import content from './content.json';
+import {page} from './page.jsx';
+interface Props {en:boolean}
+const {en}=Astro.props;
+---
+<Fragment set:html={page(en?content.en:content.pt,en)} />

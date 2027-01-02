@@ -1,0 +1,792 @@
+{
+  "en": {
+    "summary": [
+      "Built and run iMenu, a restaurant ordering platform with **R$10M+ in GMV**.",
+      "Launched **50+ client websites and web apps**."
+    ],
+    "experience_summary": [
+      "Development with **LLM integrations, agent orchestration, and automations.**"
+    ],
+    "headline": [
+      "Software Engineer",
+      "Full-Stack & Applied AI"
+    ],
+    "name": "João Vitor Almeida",
+    "github": "https://github.com/metrix0",
+    "linkedin": "https://linkedin.com/in/john-vitor",
+    "languages": "English (fluent)",
+    "skills": [
+      [
+        "Frontend",
+        [
+          "React",
+          "Next.js",
+          "TypeScript",
+          "JavaScript",
+          "Tailwind CSS",
+          "Zustand",
+          "Recharts",
+          "Electron",
+          "HTML/CSS"
+        ]
+      ],
+      [
+        "Backend & APIs",
+        [
+          "Node.js",
+          "Express",
+          "FastAPI",
+          "REST APIs",
+          "GraphQL",
+          "webhooks",
+          "WebSockets",
+          "Zod",
+          "Graph APIs"
+        ]
+      ],
+      [
+        "Data",
+        [
+          "SQL",
+          "PostgreSQL",
+          "Supabase (Auth, Realtime, Storage)",
+          "Google Cloud BigQuery",
+          "MySQL",
+          "MongoDB"
+        ]
+      ],
+      [
+        "AI & LLMs",
+        [
+          "OpenAI API",
+          "Amazon Bedrock",
+          "Groq",
+          "DeepSeek",
+          "Tool calling",
+          "structured outputs",
+          "batch inference",
+          "PyTorch"
+        ]
+      ],
+      [
+        "Programming languages",
+        [
+          "Python",
+          "Java",
+          "C",
+          "C++"
+        ]
+      ],
+      [
+        "Tools & infrastructure",
+        [
+          "Docker",
+          "Linux",
+          "Caddy",
+          "AWS (S3, Lightsail)",
+          "Vercel",
+          "Netlify",
+          "Oracle",
+          "GitHub Actions",
+          "Jest",
+          "Playwright",
+          "Sentry",
+          "PostHog",
+          "Git",
+          "ChatGPT",
+          "OpenAI Codex",
+          "Claude Code",
+          "CI/CD",
+          "Google Cloud"
+        ]
+      ],
+      [
+        "Integrations",
+        [
+          "WhatsApp Business API",
+          "Blip",
+          "CliniSYS",
+          "TinTim",
+          "Mercado Pago",
+          "Asaas",
+          "Meta Conversions API",
+          "Google Ads API",
+          "Meta Graph API (Ads/Finance)",
+          "Google Auth"
+        ]
+      ],
+      [
+        "Web design & creative tools",
+        [
+          "Figma",
+          "WordPress",
+          "Framer",
+          "Elementor",
+          "Adobe Photoshop",
+          "Adobe Illustrator",
+          "Adobe After Effects"
+        ]
+      ]
+    ],
+    "jobs": [
+      [
+        "iMenu",
+        "Founder & Lead Engineer",
+        "2025–Present",
+        [
+          "Grew iMenu to 4,600+ registered restaurants. The platform handled 23,000+ completed orders worth R$1M+ in December 2026.",
+          "Led a three-person team and built QR-code table ordering, checkout, and the restaurant dashboard.",
+          "Built a WhatsApp assistant that updates carts, quotes delivery, and takes orders through checkout.",
+          "Developed a Windows app in Electron that sends incoming orders to thermal printers.",
+          "Moved iMenu and Supabase to a Linux VPS with Docker and automated releases via GitHub Actions."
+        ],
+        "imenu"
+      ],
+      [
+        "Engravida",
+        "Full-Stack Developer Intern",
+        "May 2026–Present",
+        [
+          "Built an operations platform saving R$200K+ annually.",
+          "Developed a database-connected AI assistant and automated analytics.",
+          "Integrated messaging, medical scheduling and advertising platforms."
+        ],
+        "engravida"
+      ],
+      [
+        "UNESP Innovation Agency (AUIN)",
+        "Software Development Scholar",
+        "Jan 2025–Present",
+        [
+          "Website development and maintenance.",
+          "Cybersecurity-related activities.",
+          "Elementor, WordPress and HTML development of AI assistant."
+        ],
+        "auin"
+      ],
+      [
+        "MediaLaunch",
+        "Full-Stack Developer",
+        "2023–2025",
+        [
+          "Built and maintained 20+ client web apps helping generate R$2M+ in monthly transactions. Developed React and TypeScript interfaces and Node.js APIs backed by relational databases."
+        ],
+        "medialaunch"
+      ]
+    ],
+    "education": [
+      [
+        "São Paulo State University (UNESP)",
+        "Bachelor’s degree in Computer Science · 2023–Jul 2027"
+      ],
+      [
+        "ETEC Limeira",
+        "Business Administration program · 2020–2022"
+      ]
+    ],
+    "projects": [],
+    "availability": "Open to full-time roles",
+    "city": "Rio Claro",
+    "state": "SP",
+    "country": "Brazil",
+    "email": "j@johnvitor.com",
+    "portfolio": "https://johnvitor.com"
+  },
+  "pt": {
+    "summary": [
+      "Criei e mantenho o iMenu, uma plataforma de pedidos para restaurantes com **R$ 10 milhões+ em GMV**.",
+      "Lancei **mais de 50 sites e aplicações web para clientes**."
+    ],
+    "experience_summary": [
+      "Desenvolvimento com **integrações de LLMs, orquestração de agentes e automações.**"
+    ],
+    "headline": [
+      "Engenharia de Software",
+      "Full-Stack e IA Aplicada"
+    ],
+    "name": "João Vitor Almeida",
+    "github": "https://github.com/metrix0",
+    "linkedin": "https://linkedin.com/in/john-vitor",
+    "languages": "Inglês fluente",
+    "skills": [
+      [
+        "Frontend",
+        [
+          "React",
+          "Next.js",
+          "TypeScript",
+          "JavaScript",
+          "Tailwind CSS",
+          "Zustand",
+          "Recharts",
+          "Electron",
+          "HTML/CSS"
+        ]
+      ],
+      [
+        "Backend e APIs",
+        [
+          "Node.js",
+          "Express",
+          "FastAPI",
+          "REST APIs",
+          "GraphQL",
+          "webhooks",
+          "WebSockets",
+          "Zod",
+          "Graph APIs"
+        ]
+      ],
+      [
+        "Dados",
+        [
+          "SQL",
+          "PostgreSQL",
+          "Supabase (Auth, Realtime, Storage)",
+          "Google Cloud BigQuery",
+          "MySQL",
+          "MongoDB"
+        ]
+      ],
+      [
+        "IA e LLMs",
+        [
+          "OpenAI API",
+          "Amazon Bedrock",
+          "Groq",
+          "DeepSeek",
+          "Chamada de ferramentas",
+          "saídas estruturadas",
+          "inferência em lote",
+          "PyTorch"
+        ]
+      ],
+      [
+        "Linguagens de programação",
+        [
+          "Python",
+          "Java",
+          "C",
+          "C++"
+        ]
+      ],
+      [
+        "Ferramentas e infraestrutura",
+        [
+          "Docker",
+          "Linux",
+          "Caddy",
+          "AWS (S3, Lightsail)",
+          "Vercel",
+          "Netlify",
+          "Oracle",
+          "GitHub Actions",
+          "Jest",
+          "Playwright",
+          "Sentry",
+          "PostHog",
+          "Git",
+          "ChatGPT",
+          "OpenAI Codex",
+          "Claude Code",
+          "CI/CD",
+          "Google Cloud"
+        ]
+      ],
+      [
+        "Integrações",
+        [
+          "WhatsApp Business API",
+          "Blip",
+          "CliniSYS",
+          "TinTim",
+          "Mercado Pago",
+          "Asaas",
+          "Meta Conversions API",
+          "Google Ads API",
+          "Meta Graph API (Ads/Finance)",
+          "Google Auth"
+        ]
+      ],
+      [
+        "Design web e ferramentas criativas",
+        [
+          "Figma",
+          "WordPress",
+          "Framer",
+          "Elementor",
+          "Adobe Photoshop",
+          "Adobe Illustrator",
+          "Adobe After Effects"
+        ]
+      ]
+    ],
+    "jobs": [
+      [
+        "iMenu",
+        "Fundador e líder de engenharia",
+        "2025–atual",
+        [
+          "Escalei o iMenu para mais de 4.600 restaurantes cadastrados. A plataforma registrou mais de 23 mil pedidos concluídos, somando mais de R$ 1 milhão em dezembro de 2026.",
+          "Liderei uma equipe de três pessoas e desenvolvi pedidos na mesa via QR Code, checkout e o painel dos restaurantes.",
+          "Desenvolvi um assistente no WhatsApp que atualiza carrinhos, calcula a entrega e conduz pedidos até o checkout.",
+          "Desenvolvi um aplicativo Windows em Electron que envia pedidos recebidos para impressoras térmicas.",
+          "Migrei o iMenu e o Supabase para um VPS Linux com Docker e automatizei as publicações com GitHub Actions."
+        ],
+        "imenu"
+      ],
+      [
+        "Engravida",
+        "Estagiário de Desenvolvimento Full-Stack",
+        "Mai 2026–Atual",
+        [
+          "Desenvolvi uma plataforma operacional que economiza mais de R$ 200 mil por ano.",
+          "Desenvolvi um assistente de IA integrado ao banco de dados e análises automatizadas.",
+          "Integrei plataformas de mensagens, agendamento médico e publicidade."
+        ],
+        "engravida"
+      ],
+      [
+        "Agência Unesp de Inovação (AUIN)",
+        "Bolsista de Desenvolvimento de Software",
+        "Jan 2025–atual",
+        [
+          "Desenvolvimento e manutenção de websites.",
+          "Atividades relacionadas à cibersegurança.",
+          "Desenvolvimento de assistente de IA com Elementor, WordPress e HTML."
+        ],
+        "ag-ncia-unesp-de-inova-o-auin"
+      ],
+      [
+        "MediaLaunch",
+        "Desenvolvedor Full-Stack",
+        "2023–2025",
+        [
+          "Desenvolvi e mantive mais de 20 aplicações web para clientes, ajudando a gerar mais de R$ 2 milhões em transações mensais. Desenvolvi interfaces em React e TypeScript e APIs Node.js com bancos de dados relacionais."
+        ],
+        "medialaunch"
+      ]
+    ],
+    "education": [
+      [
+        "Universidade Estadual Paulista (UNESP)",
+        "Bacharelado em Ciência da Computação · 2023–Jul 2027"
+      ],
+      [
+        "ETEC Limeira",
+        "Curso de Administração · 2020–2022"
+      ]
+    ],
+    "projects": [],
+    "availability": "Busco vaga em tempo integral",
+    "city": "Rio Claro",
+    "state": "SP",
+    "country": "Brasil",
+    "email": "j@johnvitor.com",
+    "portfolio": "https://johnvitor.com"
+  },
+  "cv": {
+    "en": {
+      "summary": [
+        "Built and run iMenu, a restaurant ordering platform with **R$10M+ in GMV**.",
+        "Launched **50+ client websites and web apps**.",
+        "Development with **LLM integrations, agent orchestration, and automations.**"
+      ],
+      "experience_summary": [],
+      "headline": [
+        "Software Engineer",
+        "Full-Stack & Applied AI"
+      ],
+      "name": "João Vitor Almeida",
+      "github": "https://github.com/metrix0",
+      "linkedin": "https://linkedin.com/in/john-vitor",
+      "languages": "English (fluent)",
+      "skills": [
+        [
+          "Frontend",
+          [
+            "React",
+            "Next.js",
+            "TypeScript",
+            "JavaScript",
+            "Tailwind CSS",
+            "Zustand",
+            "Recharts",
+            "Electron",
+            "HTML/CSS"
+          ]
+        ],
+        [
+          "Backend & APIs",
+          [
+            "Node.js",
+            "Express",
+            "FastAPI",
+            "REST APIs",
+            "GraphQL",
+            "webhooks",
+            "WebSockets",
+            "Zod",
+            "Graph APIs"
+          ]
+        ],
+        [
+          "Data",
+          [
+            "SQL",
+            "PostgreSQL",
+            "Supabase (Auth, Realtime, Storage)",
+            "Google Cloud BigQuery",
+            "MySQL",
+            "MongoDB"
+          ]
+        ],
+        [
+          "AI & LLMs",
+          [
+            "OpenAI API",
+            "Amazon Bedrock",
+            "Groq",
+            "DeepSeek",
+            "Tool calling",
+            "structured outputs",
+            "batch inference",
+            "PyTorch"
+          ]
+        ],
+        [
+          "Programming languages",
+          [
+            "Python",
+            "Java",
+            "C",
+            "C++"
+          ]
+        ],
+        [
+          "Tools & infrastructure",
+          [
+            "Docker",
+            "Linux",
+            "Caddy",
+            "AWS (S3, Lightsail)",
+            "Vercel",
+            "Netlify",
+            "Oracle",
+            "GitHub Actions",
+            "Jest",
+            "Playwright",
+            "Sentry",
+            "PostHog",
+            "Git",
+            "ChatGPT",
+            "OpenAI Codex",
+            "Claude Code",
+            "CI/CD",
+            "Google Cloud"
+          ]
+        ],
+        [
+          "Integrations",
+          [
+            "WhatsApp Business API",
+            "Blip",
+            "CliniSYS",
+            "TinTim",
+            "Mercado Pago",
+            "Asaas",
+            "Meta Conversions API",
+            "Google Ads API",
+            "Meta Graph API (Ads/Finance)",
+            "Google Auth"
+          ]
+        ],
+        [
+          "Web design & creative tools",
+          [
+            "Figma",
+            "WordPress",
+            "Framer",
+            "Elementor",
+            "Adobe Photoshop",
+            "Adobe Illustrator",
+            "Adobe After Effects"
+          ]
+        ]
+      ],
+      "jobs": [
+        [
+          "iMenu",
+          "Founder & Lead Engineer",
+          "2025–Present",
+          [
+            "Grew iMenu to 4,600+ registered restaurants. The platform handled 23,000+ completed orders worth R$1M+ in December 2026.",
+            "Led a three-person team and built QR-code table ordering, checkout, and the restaurant dashboard.",
+            "Built a WhatsApp assistant that updates carts, quotes delivery, and takes orders through checkout.",
+            "Developed a Windows app in Electron that sends incoming orders to thermal printers.",
+            "Moved iMenu and Supabase to a Linux VPS with Docker and automated releases via GitHub Actions."
+          ],
+          "imenu"
+        ],
+        [
+          "Engravida",
+          "Full-Stack Developer Intern",
+          "May 2026–Present",
+          [
+            "Built an operations platform saving R$200K+ annually.",
+            "Developed a database-connected AI assistant and automated analytics.",
+            "Integrated messaging, medical scheduling and advertising platforms."
+          ],
+          "engravida"
+        ],
+        [
+          "UNESP Innovation Agency (AUIN)",
+          "Software Development Scholar",
+          "Jan 2025–Present",
+          [
+            "Website development and maintenance.",
+            "Cybersecurity-related activities.",
+            "Elementor, WordPress and HTML development of AI assistant."
+          ],
+          "auin"
+        ],
+        [
+          "MediaLaunch",
+          "Full-Stack Developer",
+          "2023–2025",
+          [
+            "Built and maintained 20+ client web apps helping generate R$2M+ in monthly transactions. Developed React and TypeScript interfaces and Node.js APIs backed by relational databases."
+          ],
+          "medialaunch"
+        ],
+        [
+          "Freelance",
+          "Freelance Full-Stack Developer",
+          "2021–2023",
+          [
+            "Delivered 15+ client websites/apps, from requirements and architecture through cloud deployment."
+          ],
+          "freelance-full-stack-developer"
+        ]
+      ],
+      "education": [
+        [
+          "São Paulo State University (UNESP)",
+          "Bachelor’s degree in Computer Science · 2023–Jul 2027"
+        ],
+        [
+          "ETEC Limeira",
+          "Business Administration program · 2020–2022"
+        ]
+      ],
+      "projects": [],
+      "availability": "Open to full-time roles",
+      "city": "Rio Claro",
+      "state": "SP",
+      "country": "Brazil",
+      "email": "j@johnvitor.com",
+      "portfolio": "https://johnvitor.com"
+    },
+    "pt": {
+      "summary": [
+        "Criei e mantenho o iMenu, uma plataforma de pedidos para restaurantes com **R$ 10 milhões+ em GMV**.",
+        "Lancei **mais de 50 sites e aplicações web para clientes**.",
+        "Desenvolvimento com **integrações de LLMs, orquestração de agentes e automações.**"
+      ],
+      "experience_summary": [],
+      "headline": [
+        "Engenharia de Software",
+        "Full-Stack e IA Aplicada"
+      ],
+      "name": "João Vitor Almeida",
+      "github": "https://github.com/metrix0",
+      "linkedin": "https://linkedin.com/in/john-vitor",
+      "languages": "Inglês fluente",
+      "skills": [
+        [
+          "Frontend",
+          [
+            "React",
+            "Next.js",
+            "TypeScript",
+            "JavaScript",
+            "Tailwind CSS",
+            "Zustand",
+            "Recharts",
+            "Electron",
+            "HTML/CSS"
+          ]
+        ],
+        [
+          "Backend e APIs",
+          [
+            "Node.js",
+            "Express",
+            "FastAPI",
+            "REST APIs",
+            "GraphQL",
+            "webhooks",
+            "WebSockets",
+            "Zod",
+            "Graph APIs"
+          ]
+        ],
+        [
+          "Dados",
+          [
+            "SQL",
+            "PostgreSQL",
+            "Supabase (Auth, Realtime, Storage)",
+            "Google Cloud BigQuery",
+            "MySQL",
+            "MongoDB"
+          ]
+        ],
+        [
+          "IA e LLMs",
+          [
+            "OpenAI API",
+            "Amazon Bedrock",
+            "Groq",
+            "DeepSeek",
+            "Chamada de ferramentas",
+            "saídas estruturadas",
+            "inferência em lote",
+            "PyTorch"
+          ]
+        ],
+        [
+          "Linguagens de programação",
+          [
+            "Python",
+            "Java",
+            "C",
+            "C++"
+          ]
+        ],
+        [
+          "Ferramentas e infraestrutura",
+          [
+            "Docker",
+            "Linux",
+            "Caddy",
+            "AWS (S3, Lightsail)",
+            "Vercel",
+            "Netlify",
+            "Oracle",
+            "GitHub Actions",
+            "Jest",
+            "Playwright",
+            "Sentry",
+            "PostHog",
+            "Git",
+            "ChatGPT",
+            "OpenAI Codex",
+            "Claude Code",
+            "CI/CD",
+            "Google Cloud"
+          ]
+        ],
+        [
+          "Integrações",
+          [
+            "WhatsApp Business API",
+            "Blip",
+            "CliniSYS",
+            "TinTim",
+            "Mercado Pago",
+            "Asaas",
+            "Meta Conversions API",
+            "Google Ads API",
+            "Meta Graph API (Ads/Finance)",
+            "Google Auth"
+          ]
+        ],
+        [
+          "Design web e ferramentas criativas",
+          [
+            "Figma",
+            "WordPress",
+            "Framer",
+            "Elementor",
+            "Adobe Photoshop",
+            "Adobe Illustrator",
+            "Adobe After Effects"
+          ]
+        ]
+      ],
+      "jobs": [
+        [
+          "iMenu",
+          "Fundador e líder de engenharia",
+          "2025–atual",
+          [
+            "Escalei o iMenu para mais de 4.600 restaurantes cadastrados. A plataforma registrou mais de 23 mil pedidos concluídos, somando mais de R$ 1 milhão em dezembro de 2026.",
+            "Liderei uma equipe de três pessoas e desenvolvi pedidos na mesa via QR Code, checkout e o painel dos restaurantes.",
+            "Desenvolvi um assistente no WhatsApp que atualiza carrinhos, calcula a entrega e conduz pedidos até o checkout.",
+            "Desenvolvi um aplicativo Windows em Electron que envia pedidos recebidos para impressoras térmicas.",
+            "Migrei o iMenu e o Supabase para um VPS Linux com Docker e automatizei as publicações com GitHub Actions."
+          ],
+          "imenu"
+        ],
+        [
+          "Engravida",
+          "Estagiário de Desenvolvimento Full-Stack",
+          "Mai 2026–Atual",
+          [
+            "Desenvolvi uma plataforma operacional que economiza mais de R$ 200 mil por ano.",
+            "Desenvolvi um assistente de IA integrado ao banco de dados e análises automatizadas.",
+            "Integrei plataformas de mensagens, agendamento médico e publicidade."
+          ],
+          "engravida"
+        ],
+        [
+          "Agência Unesp de Inovação (AUIN)",
+          "Bolsista de Desenvolvimento de Software",
+          "Jan 2025–atual",
+          [
+            "Desenvolvimento e manutenção de websites.",
+            "Atividades relacionadas à cibersegurança.",
+            "Desenvolvimento de assistente de IA com Elementor, WordPress e HTML."
+          ],
+          "ag-ncia-unesp-de-inova-o-auin"
+        ],
+        [
+          "MediaLaunch",
+          "Desenvolvedor Full-Stack",
+          "2023–2025",
+          [
+            "Desenvolvi e mantive mais de 20 aplicações web para clientes, ajudando a gerar mais de R$ 2 milhões em transações mensais. Desenvolvi interfaces em React e TypeScript e APIs Node.js com bancos de dados relacionais."
+          ],
+          "medialaunch"
+        ],
+        [
+          "Autônomo",
+          "Desenvolvedor Full-Stack Freelancer",
+          "2021–2023",
+          [
+            "Entreguei mais de 15 sites e aplicações para clientes, desde requisitos e arquitetura até implantação na nuvem."
+          ],
+          "desenvolvedor-full-stack-freelancer"
+        ]
+      ],
+      "education": [
+        [
+          "Universidade Estadual Paulista (UNESP)",
+          "Bacharelado em Ciência da Computação · 2023–Jul 2027"
+        ],
+        [
+          "ETEC Limeira",
+          "Curso de Administração · 2020–2022"
+        ]
+      ],
+      "projects": [],
+      "availability": "Busco vaga em tempo integral",
+      "city": "Rio Claro",
+      "state": "SP",
+      "country": "Brasil",
+      "email": "j@johnvitor.com",
+      "portfolio": "https://johnvitor.com"
+    }
+  }
+}

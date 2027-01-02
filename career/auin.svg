@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260" width="320" height="260">
+<defs>
+ <linearGradient id="face" x1=".1" y1="0" x2=".8" y2="1">
+  <stop stop-color="#fff"/><stop offset=".23" stop-color="#e3f4ff"/><stop offset=".6" stop-color="#75bafa"/><stop offset="1" stop-color="#1e467d"/>
+ </linearGradient>
+ <linearGradient id="rim" x2=".9" y2=".1">
+  <stop stop-color="#75bafa"/><stop offset=".1" stop-color="#1e467d"/><stop offset=".48" stop-color="#75bafa"/><stop offset=".66" stop-color="#e3f4ff"/><stop offset=".77" stop-color="#1e467d"/><stop offset=".94" stop-color="#75bafa"/><stop offset="1" stop-color="#e3f4ff"/>
+ </linearGradient>
+ <radialGradient id="glass" cx=".35" cy=".12" r=".94">
+  <stop stop-color="#fff"/><stop offset=".22" stop-color="#e3f4ff"/><stop offset=".55" stop-color="#75bafa"/><stop offset=".9" stop-color="#1e467d"/><stop offset="1" stop-color="#75bafa"/>
+ </radialGradient>
+ <pattern width="16" height="16" patternUnits="userSpaceOnUse" id="dots"><circle cx="4" cy="4" r=".85" fill="#e3f4ff" opacity=".45"/></pattern>
+</defs>
+<path fill="url(#dots)" d="M48 0H320V260H48z" opacity=".6"/>
+<g fill="none" stroke="#e3f4ff" opacity=".24" transform="rotate(-26 172 130)">
+ <ellipse cx="172" cy="130" rx="174" ry="93"/><ellipse cx="172" cy="130" rx="154" ry="87"/>
+</g>
+<path fill="#e3f4ff" d="M57 73l2 9 8 2-8 2-2 9-2-9-9-2 9-2ZM275 166l3 12 12 3-12 2-3 13-3-13-12-2 12-3z"/>
+<circle cx="240" cy="30" r="5" fill="url(#glass)"/>
+<g transform="rotate(-9 165 130)">
+<path d="M94 112v53q71 60 142 0v-53z" fill="url(#rim)" stroke="#bcdeff" />
+<path d="M48 101v9l119 58 118-58v-9z" fill="url(#rim)"/>
+<path d="M48 101l119-57 118 57-118 55Z" fill="url(#face)" stroke="#edf9ff" stroke-width="2"/>
+<path d="M165 100l-75 32v47" fill="none" stroke="#ffe0a3" stroke-width="4"/>
+<ellipse cx="165" cy="100" rx="10" ry="6" fill="#ffe0a3"/>
+<path d="M90 168l-9 30q9 6 18 0z" fill="#ffca80" />
+</g></svg>

@@ -18,3 +18,7 @@
 
 [functions."engravida-health"]
   schedule = "*/10 * * * *"
+
+[functions."career-profile"]
+  node_bundler = "esbuild"
+external_node_modules = ["pdf-lib"]

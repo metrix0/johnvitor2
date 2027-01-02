@@ -1,0 +1,19 @@
+{
+  "name": "johnvitor-cv",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prebuild": "node sync.mjs --if-authenticated",
+    "build": "node logos.mjs && astro build && node publish.mjs && node pdf.mjs",
+    "refresh": "node sync.mjs --required",
+    "test": "node --test knowledge.test.mjs profile.test.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/syne": "6.0.1",
+    "@fontsource/poppins": "6.0.0",
+    "@lobehub/icons-static-svg": "1.107.0",
+    "astro": "7.5.8",
+    "prettier": "3.10.3",
+    "simple-icons": "16.42.0"
+  }
+}

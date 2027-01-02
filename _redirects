@@ -1,3 +1,5 @@
+/CVbr.pdf /cvbr.pdf 301
+/CVen.pdf /cven.pdf 301
 /api/notion /.netlify/functions/notion 200
 /api/scrape /.netlify/functions/scrape 200
 /api/ahgora /.netlify/functions/ahgora 200

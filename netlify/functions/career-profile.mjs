@@ -1,4 +1,5 @@
 import { page } from "../../cv-site/src/page.jsx";
+import { getProfile } from "../../cv-site/profile.mjs";
 import snapshot from "../../cv-site/src/content.json";
 
 export const config = {
@@ -13,56 +14,7 @@ export const config = {
   ],
 };
 
-const source =
-  "https://obwktteidluebaksfhju.supabase.co/functions/v1/website-profile";
-async function fetchProfile() {
-  const token = process.env.CV_PROFILE_READ_TOKEN;
-  if (!token) throw Error("No profile configuration");
-  const response = await fetch(source, {
-    headers: { "x-profile-key": token },
-    signal: AbortSignal.timeout(1600),
-    redirect: "error",
-  });
-  if (!response.ok) throw Error("Profile unavailable");
-  const payload = await response.json();
-  for (const profile of [
-    payload.en,
-    payload.pt,
-    payload.cv?.en,
-    payload.cv?.pt,
-  ]) {
-    if (
-      !profile?.name ||
-      !profile.headline?.length ||
-      !profile.summary?.length ||
-      !Array.isArray(profile.jobs) ||
-      !Array.isArray(profile.skills) ||
-      !Array.isArray(profile.education)
-    )
-      throw Error("Invalid profile");
-  }
-  return payload;
-}
-
-// One read supplies both languages and both PDFs. Never memoize a failure.
-let pending,
-  recent,
-  expires = 0;
-async function getProfile() {
-  if (Date.now() < expires) return recent;
-  pending ??= fetchProfile()
-    .then((data) => {
-      recent = data;
-      expires = Date.now() + 15000;
-      return data;
-    })
-    .finally(() => {
-      pending = undefined;
-    });
-  return pending;
-}
-
-export default async function handler(request) {
+export default async function handler(request, context) {
   const start = performance.now();
   const path = new URL(request.url).pathname;
   const en = path.startsWith("/en") || path === "/cven.pdf";
@@ -101,8 +53,10 @@ export default async function handler(request) {
     return new Response(request.method === "HEAD" ? null : body, { headers });
   }
   try {
-    return await respond(await getProfile(), true);
+    const data = await getProfile(context);
+    if (data) return await respond(data, true);
   } catch {
-    return respond(snapshot, false);
+    // A failed read or render must not poison the CDN cache.
   }
+  return respond(snapshot, false);
 }

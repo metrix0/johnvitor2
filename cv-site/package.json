@@ -6,7 +6,7 @@
     "prebuild": "node sync.mjs --if-authenticated",
     "build": "node logos.mjs && astro build && node publish.mjs && node pdf.mjs",
     "refresh": "node sync.mjs --required",
-    "test": "node --test knowledge.test.mjs"
+    "test": "node --test knowledge.test.mjs profile.test.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/syne": "6.0.1",

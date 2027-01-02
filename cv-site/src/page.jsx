@@ -121,7 +121,9 @@ export function page(cv, en) {
           <meta name="twitter:image" content={socialImage} />
           <meta name="twitter:image:alt" content={photoAlt} />
           <meta name="twitter:card" content="summary_large_image" />
+          <link rel="stylesheet" href="/career/site.css" />
           <link rel="icon" href="/img/favicon.ico" />
+          <link rel="preload" href="/img/me.webp" as="image" fetchpriority="high" />
           <link
             rel="preload"
             href="/career/fonts/syne-latin-wght-normal.woff2"
@@ -129,13 +131,22 @@ export function page(cv, en) {
             type="font/woff2"
             crossorigin="anonymous"
           />
+          <link rel="preload" href="/career/silk.svg" as="image" />
+          {[400, 600].map((weight) => (
+            <link
+              rel="preload"
+              href={"/career/fonts/poppins-latin-" + weight + "-normal.woff2"}
+              as="font"
+              type="font/woff2"
+              crossorigin="anonymous"
+            />
+          ))}
           <script
             dangerouslySetInnerHTML={{
               __html:
                 "\n  try {\n    const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';\n    if (!location.hash && (reload || !sessionStorage.getItem('cv-visited')) && matchMedia('(prefers-reduced-motion: no-preference)').matches) {\n      sessionStorage.setItem('cv-visited','1');\n      document.documentElement.classList.add('opening');\n    }\n  } catch {}\n",
             }}
           />
-          <link rel="stylesheet" href="/career/site.css" />
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{

@@ -47,10 +47,27 @@
       content="João Vitor Almeida — Engenharia de Software | Full-Stack e IA Aplicada"
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/career/site.css" />
     <link rel="icon" href="/img/favicon.ico" />
+    <link rel="preload" href="/img/me.webp" as="image" fetchpriority="high" />
     <link
       rel="preload"
       href="/career/fonts/syne-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link rel="preload" href="/career/silk.svg" as="image" />
+    <link
+      rel="preload"
+      href="/career/fonts/poppins-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/career/fonts/poppins-latin-600-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin="anonymous"
@@ -68,7 +85,6 @@
         }
       } catch {}
     </script>
-    <link rel="stylesheet" href="/career/site.css" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -99,6 +115,7 @@
             "Zustand",
             "Recharts",
             "Electron",
+            "HTML/CSS",
             "Node.js",
             "Express",
             "FastAPI",
@@ -107,6 +124,7 @@
             "webhooks",
             "WebSockets",
             "Zod",
+            "Graph APIs",
             "SQL",
             "PostgreSQL",
             "Supabase (Auth, Realtime, Storage)",
@@ -120,10 +138,11 @@
             "Chamada de ferramentas",
             "saídas estruturadas",
             "inferência em lote",
-            "Python",
             "PyTorch",
-            "scikit-learn",
-            "ONNX Runtime Web",
+            "Python",
+            "Java",
+            "C",
+            "C++",
             "Docker",
             "Linux",
             "Caddy",
@@ -136,23 +155,29 @@
             "Playwright",
             "Sentry",
             "PostHog",
-            "WhatsApp",
-            "Blip",
-            "CliniSYS",
-            "TinTim",
-            "Monday.com",
-            "Mercado Pago",
-            "Asaas",
-            "PayZu",
-            "Meta Conversions API",
-            "Google Ads API",
             "Git",
             "ChatGPT",
             "OpenAI Codex",
             "Claude Code",
-            "Java",
-            "C",
-            "C++"
+            "CI/CD",
+            "Google Cloud",
+            "WhatsApp Business API",
+            "Blip",
+            "CliniSYS",
+            "TinTim",
+            "Mercado Pago",
+            "Asaas",
+            "Meta Conversions API",
+            "Google Ads API",
+            "Meta Graph API (Ads/Finance)",
+            "Google Auth",
+            "Figma",
+            "WordPress",
+            "Framer",
+            "Elementor",
+            "Adobe Photoshop",
+            "Adobe Illustrator",
+            "Adobe After Effects"
           ],
           "description": "Criei e mantenho o iMenu, uma plataforma de pedidos para restaurantes com R$ 10 milhões+ em GMV. Lancei mais de 50 sites e aplicações web para clientes. Desenvolvimento com integrações de LLMs, orquestração de agentes e automações.",
           "url": "https://johnvitor.com/"
@@ -254,7 +279,7 @@
               ><small>01</small>iMenu<svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></a
             ><a href="#engravida"
               ><small>02</small>Engravida<svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></a
-            ><a href="#auin"
+            ><a href="#ag-ncia-unesp-de-inova-o-auin"
               ><small>03</small>Agência Unesp de Inovação (AUIN)<svg class="icon" aria-hidden="true">
                 <use href="#arrow"></use></svg></a
             ><a href="#medialaunch"
@@ -299,48 +324,32 @@
           <article id="engravida" data-reveal="true">
             <div class="work-art">
               <div class="work-title">
-                <div class="date">2026–atual</div>
+                <div class="date">Mai 2026–Atual</div>
                 <h3>Engravida</h3>
                 <p class="position">Estagiário de Desenvolvimento Full-Stack</p>
               </div>
               <img loading="lazy" src="/career/engravida.svg" width="320" height="260" alt />
             </div>
             <p class="impact">
-              Desenvolvi e implantei uma plataforma com Next.js e Supabase que economiza mais de
-              <strong>R$ 200 mil</strong> por ano nas operações das clínicas.
+              Desenvolvi uma plataforma operacional que economiza mais de <strong>R$ 200 mil</strong> por ano.
             </p>
             <ul>
-              <li>
-                Desenvolvi uma caixa de entrada para WhatsApp e Instagram com roteamento e transferências, além
-                de acompanhamento de leads via Blip.
-              </li>
-              <li>
-                Sincronizei agendamentos do CliniSYS via webhooks e BigQuery, com atualização da disponibilidade
-                a cada cinco minutos.
-              </li>
-              <li>
-                Desenvolvi um assistente de IA conectado aos dados das clínicas e usei OpenAI e Amazon Bedrock
-                para extrair métricas de agendamento e atendimento das conversas.
-              </li>
-              <li>
-                Enviei agendamentos e comparecimentos à API de Conversões da Meta e ao Google Ads como
-                conversões offline.
-              </li>
+              <li>Desenvolvi um assistente de IA integrado ao banco de dados e análises automatizadas.</li>
+              <li>Integrei plataformas de mensagens, agendamento médico e publicidade.</li>
             </ul>
           </article>
-          <article id="auin" data-reveal="true">
+          <article id="ag-ncia-unesp-de-inova-o-auin" data-reveal="true">
             <div class="work-art">
               <div class="work-title">
                 <div class="date">Jan 2025–atual</div>
                 <h3>Agência Unesp de Inovação (AUIN)</h3>
                 <p class="position">Bolsista de Desenvolvimento de Software</p>
               </div>
-              <img loading="lazy" src="/career/auin.svg" width="320" height="260" alt />
             </div>
             <p class="impact">Desenvolvimento e manutenção de websites.</p>
             <ul>
               <li>Atividades relacionadas à cibersegurança.</li>
-              <li>Implementação e implantação de um assistente de IA público.</li>
+              <li>Desenvolvimento de assistente de IA com Elementor, WordPress e HTML.</li>
             </ul>
           </article>
           <article id="medialaunch" data-reveal="true">
@@ -353,9 +362,9 @@
               <img loading="lazy" src="/career/medialaunch.svg" width="320" height="260" alt />
             </div>
             <p class="impact">
-              Desenvolvi e mantive <strong>mais de 20</strong> aplicações web para clientes, apoiando mais de
-              <strong>R$ 2 milhões</strong> em transações mensais. Criei interfaces em React e TypeScript e APIs
-              Node.js com bancos relacionais.
+              Desenvolvi e mantive <strong>mais de 20</strong> aplicações web para clientes, ajudando a gerar
+              mais de <strong>R$ 2 milhões</strong> em transações mensais. Desenvolvi interfaces em React e
+              TypeScript e APIs Node.js com bancos de dados relacionais.
             </p>
           </article>
         </div>
@@ -364,13 +373,6 @@
         <div class="wrap">
           <h2 data-reveal="true">Competências<span>.</span></h2>
           <ul class="skill-highlights" aria-label="Tecnologias principais" data-reveal="true">
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd">
-                <path
-                  d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"
-                ></path></svg
-              >TypeScript
-            </li>
             <li>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd">
                 <path
@@ -384,6 +386,13 @@
                   d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"
                 ></path></svg
               >Next.js
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd">
+                <path
+                  d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"
+                ></path></svg
+              >TypeScript
             </li>
             <li>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd">
@@ -412,9 +421,11 @@
               <dt>
                 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
                   <path d="M2 4h20v16H2zM2 9h20M5 6.5h.1M8 6.5h.1"></path></svg
-                >Frontend e desktop
+                >Frontend
               </dt>
-              <dd>React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron</dd>
+              <dd>
+                React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron, HTML/CSS
+              </dd>
             </div>
             <div data-reveal="true">
               <dt>
@@ -424,7 +435,7 @@
                   ></path></svg
                 >Backend e APIs
               </dt>
-              <dd>Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod</dd>
+              <dd>Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod, Graph APIs</dd>
             </div>
             <div data-reveal="true">
               <dt>
@@ -442,25 +453,31 @@
               <dt>
                 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
                   <path d="M10 4Q11 12 19 13 11 14 10 22 9 14 1 13 9 12 10 4ZM19 1v6M16 4h6"></path></svg
-                >Engenharia de IA
+                >IA e LLMs
               </dt>
-              <dd>OpenAI API, Amazon Bedrock, Groq, DeepSeek</dd>
+              <dd>
+                OpenAI API, Amazon Bedrock, Groq, DeepSeek, Chamada de ferramentas, saídas estruturadas,
+                inferência em lote, PyTorch
+              </dd>
             </div>
             <div data-reveal="true">
               <dt>
                 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
                   <path d="M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"></path></svg
-                >Fluxos com LLMs
+                >Linguagens de programação
               </dt>
-              <dd>Chamada de ferramentas, saídas estruturadas, inferência em lote</dd>
+              <dd>Python, Java, C, C++</dd>
             </div>
             <div data-reveal="true">
               <dt>
                 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
                   <path d="M2 4h20v16H2zM2 9h20M5 6.5h.1M8 6.5h.1"></path></svg
-                >Aprendizado de máquina
+                >Ferramentas e infraestrutura
               </dt>
-              <dd>Python, PyTorch, scikit-learn, ONNX Runtime Web</dd>
+              <dd>
+                Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions, Jest,
+                Playwright, Sentry, PostHog, Git, ChatGPT, OpenAI Codex, Claude Code, CI/CD, Google Cloud
+              </dd>
             </div>
             <div data-reveal="true">
               <dt>
@@ -468,9 +485,12 @@
                   <path
                     d="M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0"
                   ></path></svg
-                >Nuvem e CI/CD
+                >Integrações
               </dt>
-              <dd>Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions</dd>
+              <dd>
+                WhatsApp Business API, Blip, CliniSYS, TinTim, Mercado Pago, Asaas, Meta Conversions API, Google
+                Ads API, Meta Graph API (Ads/Finance), Google Auth
+              </dd>
             </div>
             <div data-reveal="true">
               <dt>
@@ -478,43 +498,11 @@
                   <path
                     d="M7 18H6a4.7 4.7 0 0 1-.8-9.3A7 7 0 0 1 18.8 10 4 4 0 0 1 18 18h-1M12 21V11m-4 4 4-4 4 4"
                   ></path></svg
-                >Testes e monitoramento
+                >Design web e ferramentas criativas
               </dt>
-              <dd>Jest, Playwright, Sentry, PostHog</dd>
-            </div>
-            <div data-reveal="true">
-              <dt>
-                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                  <path d="M10 4Q11 12 19 13 11 14 10 22 9 14 1 13 9 12 10 4ZM19 1v6M16 4h6"></path></svg
-                >APIs de comunicação e operações
-              </dt>
-              <dd>WhatsApp, Blip, CliniSYS, TinTim, Monday.com</dd>
-            </div>
-            <div data-reveal="true">
-              <dt>
-                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                  <path d="M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"></path></svg
-                >APIs de pagamentos e anúncios
-              </dt>
-              <dd>Mercado Pago, Asaas, PayZu, Meta Conversions API, Google Ads API</dd>
-            </div>
-            <div data-reveal="true">
-              <dt>
-                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                  <path d="M2 4h20v16H2zM2 9h20M5 6.5h.1M8 6.5h.1"></path></svg
-                >Ferramentas de desenvolvimento
-              </dt>
-              <dd>Git, ChatGPT, OpenAI Codex, Claude Code</dd>
-            </div>
-            <div data-reveal="true">
-              <dt>
-                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                  <path
-                    d="M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0"
-                  ></path></svg
-                >Outras linguagens
-              </dt>
-              <dd>Java, C, C++</dd>
+              <dd>
+                Figma, WordPress, Framer, Elementor, Adobe Photoshop, Adobe Illustrator, Adobe After Effects
+              </dd>
             </div>
           </dl>
         </div>
@@ -524,7 +512,7 @@
         <dl>
           <div>
             <dt>Universidade Estadual Paulista (UNESP)</dt>
-            <dd>Bacharelado em Ciência da Computação, conclusão prevista em 2027 · 2023–2027</dd>
+            <dd>Bacharelado em Ciência da Computação · 2023–Jul 2027</dd>
           </div>
           <div>
             <dt>ETEC Limeira</dt>

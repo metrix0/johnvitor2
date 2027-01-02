@@ -41,10 +41,27 @@
       content="João Vitor Almeida — Software Engineer | Full-Stack &amp; Applied AI"
     />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/career/site.css" />
     <link rel="icon" href="/img/favicon.ico" />
+    <link rel="preload" href="/img/me.webp" as="image" fetchpriority="high" />
     <link
       rel="preload"
       href="/career/fonts/syne-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link rel="preload" href="/career/silk.svg" as="image" />
+    <link
+      rel="preload"
+      href="/career/fonts/poppins-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/career/fonts/poppins-latin-600-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin="anonymous"
@@ -62,7 +79,6 @@
         }
       } catch {}
     </script>
-    <link rel="stylesheet" href="/career/site.css" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -93,6 +109,7 @@
             "Zustand",
             "Recharts",
             "Electron",
+            "HTML/CSS",
             "Node.js",
             "Express",
             "FastAPI",
@@ -101,6 +118,7 @@
             "webhooks",
             "WebSockets",
             "Zod",
+            "Graph APIs",
             "SQL",
             "PostgreSQL",
             "Supabase (Auth, Realtime, Storage)",
@@ -114,10 +132,11 @@
             "Tool calling",
             "structured outputs",
             "batch inference",
-            "Python",
             "PyTorch",
-            "scikit-learn",
-            "ONNX Runtime Web",
+            "Python",
+            "Java",
+            "C",
+            "C++",
             "Docker",
             "Linux",
             "Caddy",
@@ -130,23 +149,29 @@
             "Playwright",
             "Sentry",
             "PostHog",
-            "WhatsApp",
-            "Blip",
-            "CliniSYS",
-            "TinTim",
-            "Monday.com",
-            "Mercado Pago",
-            "Asaas",
-            "PayZu",
-            "Meta Conversions API",
-            "Google Ads API",
             "Git",
             "ChatGPT",
             "OpenAI Codex",
             "Claude Code",
-            "Java",
-            "C",
-            "C++"
+            "CI/CD",
+            "Google Cloud",
+            "WhatsApp Business API",
+            "Blip",
+            "CliniSYS",
+            "TinTim",
+            "Mercado Pago",
+            "Asaas",
+            "Meta Conversions API",
+            "Google Ads API",
+            "Meta Graph API (Ads/Finance)",
+            "Google Auth",
+            "Figma",
+            "WordPress",
+            "Framer",
+            "Elementor",
+            "Adobe Photoshop",
+            "Adobe Illustrator",
+            "Adobe After Effects"
           ],
           "description": "Built and run iMenu, a restaurant ordering platform with R$10M+ in GMV. Launched 50+ client websites and web apps. Development with LLM integrations, agent orchestration, and automations.",
           "url": "https://johnvitor.com/en"
@@ -285,31 +310,16 @@
           <article id="engravida" data-reveal="true">
             <div class="work-art">
               <div class="work-title">
-                <div class="date">2026–Present</div>
+                <div class="date">May 2026–Present</div>
                 <h3>Engravida</h3>
                 <p class="position">Full-Stack Developer Intern</p>
               </div>
               <img loading="lazy" src="/career/engravida.svg" width="320" height="260" alt />
             </div>
-            <p class="impact">
-              Built and deployed a Next.js and Supabase platform that saves <strong>R$200K+</strong> a year in
-              clinic operations.
-            </p>
+            <p class="impact">Built an operations platform saving <strong>R$200K+</strong> annually.</p>
             <ul>
-              <li>
-                Built a WhatsApp and Instagram inbox with routing and handoffs, plus lead follow-up through
-                Blip.
-              </li>
-              <li>
-                Synced CliniSYS bookings via webhooks and BigQuery, with five-minute availability updates.
-              </li>
-              <li>
-                Built an AI assistant connected to clinic data. Used OpenAI and Amazon Bedrock to turn support
-                conversations into booking and service metrics.
-              </li>
-              <li>
-                Sent bookings and attendance to Meta Conversions API and Google Ads as offline conversions.
-              </li>
+              <li>Developed a database-connected AI assistant and automated analytics.</li>
+              <li>Integrated messaging, medical scheduling and advertising platforms.</li>
             </ul>
           </article>
           <article id="auin" data-reveal="true">
@@ -324,7 +334,7 @@
             <p class="impact">Website development and maintenance.</p>
             <ul>
               <li>Cybersecurity-related activities.</li>
-              <li>Implementation and deployment of a public AI assistant.</li>
+              <li>Elementor, WordPress and HTML development of AI assistant.</li>
             </ul>
           </article>
           <article id="medialaunch" data-reveal="true">
@@ -337,9 +347,9 @@
               <img loading="lazy" src="/career/medialaunch.svg" width="320" height="260" alt />
             </div>
             <p class="impact">
-              Built and maintained <strong>20+</strong> client web apps supporting <strong>R$2M+</strong> in
-              monthly transactions. Developed React and TypeScript interfaces and Node.js APIs backed by
-              relational databases.
+              Built and maintained <strong>20+</strong> client web apps helping generate
+              <strong>R$2M+</strong> in monthly transactions. Developed React and TypeScript interfaces and
+              Node.js APIs backed by relational databases.
             </p>
           </article>
         </div>
@@ -348,13 +358,6 @@
         <div class="wrap">
           <h2 data-reveal="true">Skills<span>.</span></h2>
           <ul class="skill-highlights" aria-label="Core technologies" data-reveal="true">
-            <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd">
-                <path
-                  d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"
-                ></path></svg
-              >TypeScript
-            </li>
             <li>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd">
                 <path
@@ -368,6 +371,13 @@
                   d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"
                 ></path></svg
               >Next.js
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd">
+                <path
+                  d="M1.125 0C.502 0 0 .502 0 1.125v21.75C0 23.498.502 24 1.125 24h21.75c.623 0 1.125-.502 1.125-1.125V1.125C24 .502 23.498 0 22.875 0zm17.363 9.75c.612 0 1.154.037 1.627.111a6.38 6.38 0 0 1 1.306.34v2.458a3.95 3.95 0 0 0-.643-.361 5.093 5.093 0 0 0-.717-.26 5.453 5.453 0 0 0-1.426-.2c-.3 0-.573.028-.819.086a2.1 2.1 0 0 0-.623.242c-.17.104-.3.229-.393.374a.888.888 0 0 0-.14.49c0 .196.053.373.156.529.104.156.252.304.443.444s.423.276.696.41c.273.135.582.274.926.416.47.197.892.407 1.266.628.374.222.695.473.963.753.268.279.472.598.614.957.142.359.214.776.214 1.253 0 .657-.125 1.21-.373 1.656a3.033 3.033 0 0 1-1.012 1.085 4.38 4.38 0 0 1-1.487.596c-.566.12-1.163.18-1.79.18a9.916 9.916 0 0 1-1.84-.164 5.544 5.544 0 0 1-1.512-.493v-2.63a5.033 5.033 0 0 0 3.237 1.2c.333 0 .624-.03.872-.09.249-.06.456-.144.623-.25.166-.108.29-.234.373-.38a1.023 1.023 0 0 0-.074-1.089 2.12 2.12 0 0 0-.537-.5 5.597 5.597 0 0 0-.807-.444 27.72 27.72 0 0 0-1.007-.436c-.918-.383-1.602-.852-2.053-1.405-.45-.553-.676-1.222-.676-2.005 0-.614.123-1.141.369-1.582.246-.441.58-.804 1.004-1.089a4.494 4.494 0 0 1 1.47-.629 7.536 7.536 0 0 1 1.77-.201zm-15.113.188h9.563v2.166H9.506v9.646H6.789v-9.646H3.375z"
+                ></path></svg
+              >TypeScript
             </li>
             <li>
               <svg viewBox="0 0 24 24" aria-hidden="true" fill-rule="evenodd">
@@ -396,9 +406,11 @@
               <dt>
                 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
                   <path d="M2 4h20v16H2zM2 9h20M5 6.5h.1M8 6.5h.1"></path></svg
-                >Frontend and desktop
+                >Frontend
               </dt>
-              <dd>React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron</dd>
+              <dd>
+                React, Next.js, TypeScript, JavaScript, Tailwind CSS, Zustand, Recharts, Electron, HTML/CSS
+              </dd>
             </div>
             <div data-reveal="true">
               <dt>
@@ -406,9 +418,9 @@
                   <path
                     d="M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0"
                   ></path></svg
-                >Backend and APIs
+                >Backend &amp; APIs
               </dt>
-              <dd>Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod</dd>
+              <dd>Node.js, Express, FastAPI, REST APIs, GraphQL, webhooks, WebSockets, Zod, Graph APIs</dd>
             </div>
             <div data-reveal="true">
               <dt>
@@ -426,25 +438,31 @@
               <dt>
                 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
                   <path d="M10 4Q11 12 19 13 11 14 10 22 9 14 1 13 9 12 10 4ZM19 1v6M16 4h6"></path></svg
-                >AI engineering
+                >AI &amp; LLMs
               </dt>
-              <dd>OpenAI API, Amazon Bedrock, Groq, DeepSeek</dd>
+              <dd>
+                OpenAI API, Amazon Bedrock, Groq, DeepSeek, Tool calling, structured outputs, batch inference,
+                PyTorch
+              </dd>
             </div>
             <div data-reveal="true">
               <dt>
                 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
                   <path d="M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"></path></svg
-                >LLM workflows
+                >Programming languages
               </dt>
-              <dd>Tool calling, structured outputs, batch inference</dd>
+              <dd>Python, Java, C, C++</dd>
             </div>
             <div data-reveal="true">
               <dt>
                 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
                   <path d="M2 4h20v16H2zM2 9h20M5 6.5h.1M8 6.5h.1"></path></svg
-                >Machine learning
+                >Tools &amp; infrastructure
               </dt>
-              <dd>Python, PyTorch, scikit-learn, ONNX Runtime Web</dd>
+              <dd>
+                Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions, Jest,
+                Playwright, Sentry, PostHog, Git, ChatGPT, OpenAI Codex, Claude Code, CI/CD, Google Cloud
+              </dd>
             </div>
             <div data-reveal="true">
               <dt>
@@ -452,9 +470,12 @@
                   <path
                     d="M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0"
                   ></path></svg
-                >Cloud and CI/CD
+                >Integrations
               </dt>
-              <dd>Docker, Linux, Caddy, AWS (S3, Lightsail), Vercel, Netlify, Oracle, GitHub Actions</dd>
+              <dd>
+                WhatsApp Business API, Blip, CliniSYS, TinTim, Mercado Pago, Asaas, Meta Conversions API, Google
+                Ads API, Meta Graph API (Ads/Finance), Google Auth
+              </dd>
             </div>
             <div data-reveal="true">
               <dt>
@@ -462,43 +483,11 @@
                   <path
                     d="M7 18H6a4.7 4.7 0 0 1-.8-9.3A7 7 0 0 1 18.8 10 4 4 0 0 1 18 18h-1M12 21V11m-4 4 4-4 4 4"
                   ></path></svg
-                >Testing and monitoring
+                >Web design &amp; creative tools
               </dt>
-              <dd>Jest, Playwright, Sentry, PostHog</dd>
-            </div>
-            <div data-reveal="true">
-              <dt>
-                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                  <path d="M10 4Q11 12 19 13 11 14 10 22 9 14 1 13 9 12 10 4ZM19 1v6M16 4h6"></path></svg
-                >Messaging and operations APIs
-              </dt>
-              <dd>WhatsApp, Blip, CliniSYS, TinTim, Monday.com</dd>
-            </div>
-            <div data-reveal="true">
-              <dt>
-                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                  <path d="M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"></path></svg
-                >Payments and ads APIs
-              </dt>
-              <dd>Mercado Pago, Asaas, PayZu, Meta Conversions API, Google Ads API</dd>
-            </div>
-            <div data-reveal="true">
-              <dt>
-                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                  <path d="M2 4h20v16H2zM2 9h20M5 6.5h.1M8 6.5h.1"></path></svg
-                >Development tools
-              </dt>
-              <dd>Git, ChatGPT, OpenAI Codex, Claude Code</dd>
-            </div>
-            <div data-reveal="true">
-              <dt>
-                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                  <path
-                    d="M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0"
-                  ></path></svg
-                >Additional languages
-              </dt>
-              <dd>Java, C, C++</dd>
+              <dd>
+                Figma, WordPress, Framer, Elementor, Adobe Photoshop, Adobe Illustrator, Adobe After Effects
+              </dd>
             </div>
           </dl>
         </div>
@@ -508,7 +497,7 @@
         <dl>
           <div>
             <dt>São Paulo State University (UNESP)</dt>
-            <dd>Bachelor’s degree in Computer Science, expected in 2027 · 2023–2027</dd>
+            <dd>Bachelor’s degree in Computer Science · 2023–Jul 2027</dd>
           </div>
           <div>
             <dt>ETEC Limeira</dt>

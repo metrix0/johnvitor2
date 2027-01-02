@@ -38,3 +38,30 @@ export function publicationSkills(source, output, locale) {
     return items.length ? [{index,label:localized(source,locale,group.label),items}] : [];
   });
 }
+
+// Knowledge stores partial ISO dates, not a redundant formatted period.
+// YYYY and YYYY-MM preserve unknown month/day without inventing precision.
+export function validHistoryDate(value) {
+  if (typeof value !== "string" || !/^[1-9]\d{3}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?$/.test(value)) return false;
+  if (value.length !== 10) return true;
+  const d = new Date(value + "T00:00:00Z");
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === value;
+}
+const months = {
+  en: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+  pt: ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"],
+};
+function dateLabel(value, locale) {
+  return value.length === 4 ? value : months[locale][Number(value.slice(5,7))-1]+" "+value.slice(0,4);
+}
+export function historyPeriod(source, locale, row) {
+  if (!validHistoryDate(row.start_date)) {
+    // Compatibility for unmigrated fixtures and old clients only.
+    return {value: localized(source, locale, row.period) ?? "", fields: ["period"]};
+  }
+  const end = validHistoryDate(row.end_date);
+  const format = (language) => dateLabel(row.start_date,language)+"–"+(end ? dateLabel(row.end_date,language) : language==="pt" ? "Atual" : "Present");
+  const english = format("en");
+  const translation = localized(source,locale,english);
+  return {value: translation !== english ? translation : format(locale==="pt"?"pt":"en"), fields: end ? ["start_date","end_date"] : ["start_date"]};
+}

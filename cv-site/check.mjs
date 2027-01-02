@@ -3,6 +3,10 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
+import { stackIcons } from "./src/logos.mjs";
+const snapshot = JSON.parse(
+  await readFile(new URL("./src/content.json", import.meta.url), "utf8"),
+);
 const base = process.env.CV_URL || "http://127.0.0.1:4173";
 const browser = await chromium.launch(
   process.env.CHANNEL ? { channel: process.env.CHANNEL } : {},
@@ -23,6 +27,7 @@ try {
     ["/en", "en"],
     ["/", "br"],
   ]) {
+    const expected = snapshot[code === "br" ? "pt" : "en"];
     const response = await page.goto(base + path);
     if (base.includes("netlify.app"))
       assert.equal(response.headers()["x-cv-source"], "knowledge");
@@ -60,7 +65,10 @@ try {
       "",
     );
     assert.equal(await page.locator("meta[name=description]").count(), 1);
-    assert.equal(await page.locator(".jobs article").count(), 4);
+    assert.equal(
+      await page.locator(".jobs article").count(),
+      expected.jobs.length,
+    );
     const expectedURL = "https://johnvitor.com" + path;
     const graph = JSON.parse(
       await page.locator('script[type="application/ld+json"]').textContent(),
@@ -81,7 +89,10 @@ try {
       await page.locator(".bio strong").first().innerText(),
       /R\$\s?10.*GMV/,
     );
-    assert.equal(await page.locator(".tools dt").count(), 12);
+    assert.deepEqual(
+      await page.locator(".tools dd").allInnerTexts(),
+      expected.skills.map(([, terms]) => terms.join(", ")),
+    );
     assert.equal(
       await page.locator("link[rel=canonical]").getAttribute("href"),
       expectedURL,
@@ -106,7 +117,9 @@ try {
     const highlights = page.locator("#skills .skill-highlights li");
     assert.deepEqual(
       (await highlights.allTextContents()).map((s) => s.trim()),
-      ["TypeScript", "React", "Next.js", "Node.js", "PostgreSQL", "OpenAI API"],
+      [...new Set(expected.skills.flatMap(([, terms]) => terms))].filter(
+        (term) => stackIcons.some(({ title }) => title === term),
+      ),
     );
     const skills = await page.locator("#skills .tools").textContent();
     for (const name of [

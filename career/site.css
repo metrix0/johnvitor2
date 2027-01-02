@@ -215,7 +215,7 @@ main {
   z-index: -2;
   background:
     radial-gradient(ellipse at 24% 53%, #7e390e8c, transparent 47%),
-    linear-gradient(#0e06045c, #0e0604cd), url(grain.svg),
+    linear-gradient(#0e06045c, #0e0604cd),
     radial-gradient(ellipse at 68% 44%, #2c1e16, transparent 50%), #0a0503;
   border-bottom: 1px solid var(--line);
 }
@@ -915,6 +915,11 @@ button:active,
   .portrait {
     border-radius: 14px;
   }
+  .poster:before {
+    background: linear-gradient(120deg, #382517, #120c09 48%, #635340);
+    transform: none;
+    filter: none;
+  }
   .caption {
     padding-top: 2px;
   }
@@ -1104,7 +1109,7 @@ button:active,
     z-index: 8;
     background: radial-gradient(ellipse at 50% 75%, #44210e, #0e0604 68%);
     pointer-events: none;
-    animation: lift 0.64s 1.03s var(--ease) both;
+    animation: lift 0.46s 0.8s var(--ease) both;
   }
   .curtain .brand {
     font-size: clamp(36px, 8vw, 104px);
@@ -1112,26 +1117,28 @@ button:active,
   .curtain b {
     font-weight: 800;
     display: block;
-    animation: word 0.6s 0.24s var(--ease) both;
+    animation: word 0.46s 0.24s var(--ease) both;
   }
   .curtain b + b {
-    animation-delay: 0.34s;
+    animation-delay: 0.32s;
     animation-name: word2;
   }
   .opening .headline,
   .opening .details,
   .opening .caption {
-    animation: enter 0.72s 1.17s var(--ease) both;
+    animation: enter 0.52s 0.88s var(--ease) both;
   }
   .opening .details,
   .opening .caption {
-    animation-delay: 1.29s;
+    animation-delay: 0.99s;
   }
   .opening .portrait {
-    animation: unfold 0.88s 1.08s var(--ease) both;
+    animation: unfold 0.62s 0.83s var(--ease) both;
   }
-  .hero .light {
-    animation: flow 4.8s ease-out both;
+  @media (min-width: 801px) {
+    .hero .light {
+      animation: flow 4.8s ease-out both;
+    }
   }
   nav.open {
     animation: enter 0.32s var(--ease);

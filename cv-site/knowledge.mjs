@@ -1,6 +1,4 @@
 // Shared with carreer-system/lib/website-knowledge.mjs. Never export the raw owner RPC payload.
-const strings = (xs) =>
-  Array.isArray(xs) ? xs.filter((x) => typeof x === "string") : [];
 function text(value, max = 500, markdown = false) {
   if (typeof value !== "string") return "";
   let s = value
@@ -14,7 +12,7 @@ function text(value, max = 500, markdown = false) {
     ? s
     : "";
 }
-import { localized, publicationRows, publicationSkills, publicationText, translatedItems, limit } from "./publication.mjs";
+import { localized, publicationRows, publicationSkills, publicationText, translatedItems, limit, historyPeriod } from "./publication.mjs";
 export { fingerprint } from "./publication.mjs";
 // These keys select optional website icons only; they never select or order content.
 const employerKeys = [
@@ -42,6 +40,12 @@ export function publicProfile(source, locale, used = new Set(), output = "websit
     return value;
   }
   cv.availability = read("availability.public_label", source.availability?.public_label, 100);
+  function readPeriod(path, row) {
+    const period = historyPeriod(source,locale,row);
+    const value = text(period.value,50);
+    if(value) for(const field of period.fields) used.add(path+field);
+    return value;
+  }
   const display = read("candidate", source.candidate, 75);
   if (display) cv.name = display;
   for (const [key, pattern] of [
@@ -113,14 +117,16 @@ export function publicProfile(source, locale, used = new Set(), output = "websit
     const key = employerKeys.find(([,pattern])=>pattern.test(employer))?.[0] ||
       (employer || role).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
     const name = employer || (locale==="pt"?"Autônomo":"Freelance");
-    const items = strings(translatedItems(source,locale,row.responsibilities)).map(s=>text(s,540)).filter(Boolean);
-    if (items.length) used.add(mark+"responsibilities");
-    cv.jobs.push([name,role,read(mark+"period",row.period,48),items,key]);
+    const items = translatedItems(source,locale,row.responsibilities).flatMap((s,i)=>{
+      const value=text(s,540);if(!value)return [];
+      used.add(mark+"responsibilities."+i);return [value];
+    });
+    cv.jobs.push([name,role,readPeriod(mark,row),items,key]);
   }
   for (const {row,index} of publicationRows(source,output,"education_history")) {
     const mark = "education_history."+index+".";
     const name = read(mark+"institution",row.institution,100);
-    if(name) cv.education.push([name,[read(mark+"course",row.course,180),read(mark+"period",row.period,50)].filter(Boolean).join(" · ")]);
+    if(name) cv.education.push([name,[read(mark+"course",row.course,180),readPeriod(mark,row)].filter(Boolean).join(" · ")]);
   }
   for (const {index:groupIndex,label,items} of publicationSkills(source,output,locale)) {
     const prefix="skills."+groupIndex;

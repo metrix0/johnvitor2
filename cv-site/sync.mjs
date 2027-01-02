@@ -50,7 +50,7 @@ try {
   );
   const cv = Object.fromEntries(["en","pt"].map(locale=>[locale,publicProfile(source,locale,new Set(),"cv")]));
   if (
-    Object.values(out).some(
+    [out.en, out.pt, cv.en, cv.pt].some(
       (cv) => !cv.name || !cv.headline.length || !cv.summary.length,
     )
   )

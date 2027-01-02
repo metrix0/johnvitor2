@@ -22,13 +22,18 @@
     };
     window.gtag("js", new Date());
     window.gtag("config", "G-ZWRFH0FBPM");
-    script("https://www.googletagmanager.com/gtag/js?id=G-ZWRFH0FBPM");
     window.clarity =
       window.clarity ||
       function () {
         (window.clarity.q = window.clarity.q || []).push(arguments);
       };
-    script("https://www.clarity.ms/tag/nb29arvic4");
+    // Queue events immediately, then load analytics after the hero assets.
+    const loadAnalytics = () => {
+      script("https://www.googletagmanager.com/gtag/js?id=G-ZWRFH0FBPM");
+      script("https://www.clarity.ms/tag/nb29arvic4");
+    };
+    if (document.readyState === "complete") loadAnalytics();
+    else window.addEventListener("load", loadAnalytics, { once: true });
   }
   document
     .querySelectorAll("[data-track]")
